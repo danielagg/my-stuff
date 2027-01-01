@@ -1,12 +1,13 @@
 package com.tracker.features.widget.ui
 
+import android.content.ComponentName
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
+import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
-import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
 import androidx.glance.layout.Alignment
@@ -28,17 +29,11 @@ import com.tracker.features.widget.domain.WidgetSnapshot
 @Composable
 fun TrackerWidgetContent(snapshot: WidgetSnapshot) {
     val context = LocalContext.current
-    val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+    val openAppAction = actionStartActivity(
+        ComponentName(context.packageName, "${context.packageName}.app.MainActivity")
+    )
 
-    val headerModifier = if (launchIntent != null) {
-        GlanceModifier
-            .fillMaxWidth()
-            .clickable(actionStartActivity(launchIntent))
-    } else {
-        GlanceModifier.fillMaxWidth()
-    }
-
-    // Strictly <= 7 direct children (Glance Column enforces max 10 children)
+    // Strictly <= 8 direct children (Glance Column enforces max 10 children)
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
@@ -47,7 +42,9 @@ fun TrackerWidgetContent(snapshot: WidgetSnapshot) {
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         Row(
-            modifier = headerModifier,
+            modifier = GlanceModifier
+                .fillMaxWidth()
+                .clickable(openAppAction),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -61,12 +58,32 @@ fun TrackerWidgetContent(snapshot: WidgetSnapshot) {
             Spacer(modifier = GlanceModifier.width(8.dp))
             Text(
                 text = MondayWeekCalendar.formatTodayHeader(snapshot.today),
+                modifier = GlanceModifier.defaultWeight(),
+                maxLines = 1,
                 style = TextStyle(
                     color = WidgetColors.TextSecondary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Normal
                 )
             )
+            Spacer(modifier = GlanceModifier.width(8.dp))
+            Box(
+                modifier = GlanceModifier
+                    .cornerRadius(6.dp)
+                    .background(WidgetColors.Surface)
+                    .clickable(openAppAction)
+                    .padding(horizontal = 9.dp, vertical = 4.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Open ↗",
+                    style = TextStyle(
+                        color = WidgetColors.Peach,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                )
+            }
         }
 
         snapshot.grocerySummary?.let { groceries ->
