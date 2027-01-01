@@ -11,8 +11,16 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import com.tracker.app.navigation.TrackerAppShell
+import com.tracker.app.splash.SplashOverlay
 import com.tracker.features.daily.ui.DailyViewModel
 import com.tracker.features.milestones.ui.MilestonesViewModel
 import com.tracker.features.monthly.ui.MonthlyViewModel
@@ -42,11 +50,18 @@ class MainActivity : ComponentActivity() {
         requestNotificationPermissionIfNeeded()
 
         setContent {
-            TrackerAppShell(
-                dailyViewModel = dailyViewModel,
-                monthlyViewModel = monthlyViewModel,
-                milestonesViewModel = milestonesViewModel
-            )
+            var showSplash by rememberSaveable { mutableStateOf(true) }
+            Box(modifier = Modifier.fillMaxSize()) {
+                TrackerAppShell(
+                    dailyViewModel = dailyViewModel,
+                    monthlyViewModel = monthlyViewModel,
+                    milestonesViewModel = milestonesViewModel
+                )
+                SplashOverlay(
+                    visible = showSplash,
+                    onFinished = { showSplash = false }
+                )
+            }
         }
     }
 
