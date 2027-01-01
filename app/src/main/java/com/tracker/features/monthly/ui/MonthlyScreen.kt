@@ -1,6 +1,7 @@
 package com.tracker.features.monthly.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -143,7 +144,40 @@ fun MonthlyScreen(
         Spacer(modifier = Modifier.height(TrackerSpacing.Md))
         MinimalDivider()
 
-        if (displayTasks.isEmpty()) {
+        if (uiState.birthdaysForMonth.isNotEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = TrackerSpacing.Md, vertical = TrackerSpacing.Sm)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(TrackerColors.Surface)
+                    .border(1.dp, TrackerColors.Border, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                BasicText(
+                    text = "BIRTHDAYS",
+                    style = TrackerTypography.SectionHeader.copy(color = TrackerColors.Peach)
+                )
+                uiState.birthdaysForMonth.forEach { bday ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        BasicText(text = bday.name, style = TrackerTypography.Body)
+                        val detail = listOfNotNull(bday.dateLabel, bday.ageLabel).joinToString(" · ")
+                        BasicText(
+                            text = detail,
+                            style = TrackerTypography.Caption.copy(color = TrackerColors.Peach)
+                        )
+                    }
+                }
+            }
+            MinimalDivider()
+        }
+
+        if (displayTasks.isEmpty() && uiState.birthdaysForMonth.isEmpty()) {
             MinimalEmptyState(
                 title = "Nothing planned for $monthName",
                 subtitle = "Tap + to add a monthly task or bill"

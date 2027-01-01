@@ -2,6 +2,7 @@ package com.tracker.app
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.tracker.features.birthdays.ui.BirthdaysViewModel
 import com.tracker.features.daily.ui.DailyViewModel
 import com.tracker.features.groceries.ui.GroceriesViewModel
 import com.tracker.features.milestones.ui.MilestonesViewModel
@@ -21,10 +22,13 @@ class TrackerViewModelFactory(
             GroceriesViewModel(app.groceryRepository, app.clock) as T
 
         modelClass.isAssignableFrom(MonthlyViewModel::class.java) ->
-            MonthlyViewModel(app.monthlyRepository, app.clock) as T
+            MonthlyViewModel(app.monthlyRepository, app.birthdayRepository, app.clock) as T
 
         modelClass.isAssignableFrom(MilestonesViewModel::class.java) ->
             MilestonesViewModel(app.milestoneRepository) as T
+
+        modelClass.isAssignableFrom(BirthdaysViewModel::class.java) ->
+            BirthdaysViewModel(app.birthdayRepository, app.clock) as T
 
         modelClass.isAssignableFrom(SettingsViewModel::class.java) ->
             SettingsViewModel(app.settingsRepository) as T

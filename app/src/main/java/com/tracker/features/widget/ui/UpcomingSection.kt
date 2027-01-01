@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceModifier
+import androidx.glance.action.Action
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.action.actionRunCallback
@@ -23,14 +24,17 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.tracker.features.widget.actions.ToggleMonthlyTaskAction
 import com.tracker.features.widget.actions.WidgetActionKeys
+import com.tracker.features.widget.domain.WidgetUpcomingBirthday
 import com.tracker.features.widget.domain.WidgetUpcomingItem
 
 @Composable
 fun UpcomingSection(
+    birthdays: List<WidgetUpcomingBirthday>,
     items: List<WidgetUpcomingItem>,
+    openAppAction: Action,
     colors: WidgetThemeColors
 ) {
-    // Header + up to 5 rows = max 6 direct children (<= 10 Glance Column limit)
+    // Header + up to 2 birthdays + up to 5 tasks = max 8 direct children (<= 10 Glance limit)
     Column(modifier = GlanceModifier.fillMaxWidth()) {
         Text(
             text = "NEXT",
@@ -42,7 +46,7 @@ fun UpcomingSection(
             )
         )
 
-        if (items.isEmpty()) {
+        if (birthdays.isEmpty() && items.isEmpty()) {
             Text(
                 text = "All clear",
                 modifier = GlanceModifier.padding(top = 2.dp),
@@ -52,10 +56,74 @@ fun UpcomingSection(
                 )
             )
         } else {
+            birthdays.forEach { birthday ->
+                UpcomingBirthdayRow(
+                    birthday = birthday,
+                    openAppAction = openAppAction,
+                    colors = colors
+                )
+            }
             items.forEach { item ->
                 UpcomingTaskRow(item = item, colors = colors)
             }
         }
+    }
+}
+
+@Composable
+private fun UpcomingBirthdayRow(
+    birthday: WidgetUpcomingBirthday,
+    openAppAction: Action,
+    colors: WidgetThemeColors
+) {
+    Row(
+        modifier = GlanceModifier
+            .fillMaxWidth()
+            .clickable(openAppAction)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = GlanceModifier
+                .size(22.dp)
+                .cornerRadius(11.dp)
+                .background(if (birthday.isToday) colors.accent else colors.surface),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "★",
+                style = TextStyle(
+                    color = if (birthday.isToday) colors.onAccent else colors.accent,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            )
+        }
+
+        Spacer(modifier = GlanceModifier.width(11.dp))
+
+        Text(
+            text = birthday.name,
+            modifier = GlanceModifier.defaultWeight(),
+            maxLines = 1,
+            style = TextStyle(
+                color = if (birthday.isToday) colors.accent else colors.textPrimary,
+                fontSize = 16.sp,
+                fontWeight = if (birthday.isToday) FontWeight.Medium else FontWeight.Normal
+            )
+        )
+
+        Spacer(modifier = GlanceModifier.width(8.dp))
+
+        Text(
+            text = birthday.subtitle,
+            maxLines = 1,
+            style = TextStyle(
+                color = colors.accent,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium
+            )
+        )
     }
 }
 

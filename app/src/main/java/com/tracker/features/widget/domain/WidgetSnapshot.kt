@@ -8,6 +8,13 @@ data class WidgetGrocerySummary(
     val remainingCount: Int
 )
 
+data class WidgetUpcomingBirthday(
+    val id: String,
+    val name: String,
+    val subtitle: String,
+    val isToday: Boolean
+)
+
 data class WidgetUpcomingItem(
     val id: String,
     val title: String,
@@ -34,5 +41,6 @@ data class WidgetSnapshot(
     val dailyTasks: List<WidgetDailyItem>,
     val milestones: List<WidgetMilestoneItem>,
     val grocerySummary: WidgetGrocerySummary? = null,
+    val upcomingBirthdays: List<WidgetUpcomingBirthday> = emptyList(),
     val settings: AppSettings = AppSettings()
 )

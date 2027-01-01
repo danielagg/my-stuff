@@ -1,6 +1,7 @@
 package com.tracker.features.widget.domain
 
 import com.tracker.core.time.MondayWeekCalendar
+import com.tracker.features.birthdays.domain.Birthday
 import com.tracker.features.daily.domain.DailyTask
 import com.tracker.features.groceries.domain.GroceryItem
 import com.tracker.features.milestones.domain.Milestone
@@ -20,10 +21,13 @@ object WidgetSnapshotBuilder {
         monthlyTasks: List<MonthlyTask>,
         milestones: List<Milestone>,
         groceryItems: List<GroceryItem> = emptyList(),
+        birthdays: List<Birthday> = emptyList(),
         settings: AppSettings = AppSettings(),
         maxUpcoming: Int = 5,
         maxDaily: Int = 8,
-        maxMilestones: Int = 4
+        maxMilestones: Int = 4,
+        maxUpcomingBirthdays: Int = 2,
+        birthdayHorizonDays: Long = 14L
     ): WidgetSnapshot {
         return WidgetSnapshot(
             today = today,
@@ -31,8 +35,43 @@ object WidgetSnapshotBuilder {
             dailyTasks = selectDailyTasks(today, dailyTasks, maxDaily),
             milestones = selectMilestones(milestones, maxMilestones),
             grocerySummary = buildGrocerySummary(today, groceryItems),
+            upcomingBirthdays = selectUpcomingBirthdays(
+                today = today,
+                birthdays = birthdays,
+                maxCount = maxUpcomingBirthdays,
+                horizonDays = birthdayHorizonDays
+            ),
             settings = settings
         )
+    }
+
+    private fun selectUpcomingBirthdays(
+        today: LocalDate,
+        birthdays: List<Birthday>,
+        maxCount: Int,
+        horizonDays: Long
+    ): List<WidgetUpcomingBirthday> {
+        if (maxCount <= 0) return emptyList()
+        return birthdays
+            .map { bday -> bday to bday.daysUntil(today) }
+            .filter { (_, days) -> days in 0..horizonDays }
+            .sortedWith(compareBy<Pair<Birthday, Long>> { it.second }.thenBy { it.first.name.lowercase() })
+            .take(maxCount)
+            .map { (bday, days) ->
+                val nextDate = bday.nextOccurrenceOnOrAfter(today)
+                val agePart = bday.turningAgeOn(nextDate)?.let { " · $it" }.orEmpty()
+                val subtitle = when (days) {
+                    0L -> "Today!$agePart"
+                    1L -> "Tomorrow$agePart"
+                    else -> "${MondayWeekCalendar.formatShortDate(nextDate)}$agePart"
+                }
+                WidgetUpcomingBirthday(
+                    id = bday.id,
+                    name = "${bday.name}'s birthday",
+                    subtitle = subtitle,
+                    isToday = days == 0L
+                )
+            }
     }
 
     private fun buildGrocerySummary(

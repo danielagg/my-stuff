@@ -113,7 +113,12 @@ fun TrackerWidgetContent(snapshot: WidgetSnapshot) {
             }
 
             WidgetDivider(colors = colors)
-            UpcomingSection(items = snapshot.upcomingTasks, colors = colors)
+            UpcomingSection(
+                birthdays = snapshot.upcomingBirthdays,
+                items = snapshot.upcomingTasks,
+                openAppAction = openAppAction,
+                colors = colors
+            )
             WidgetDivider(colors = colors)
             DailySection(items = snapshot.dailyTasks, colors = colors)
             WidgetDivider(colors = colors)

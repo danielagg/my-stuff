@@ -3,6 +3,8 @@ package com.tracker.features.monthly.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tracker.core.time.Clock
+import com.tracker.core.time.MondayWeekCalendar
+import com.tracker.features.birthdays.domain.BirthdayRepository
 import com.tracker.features.monthly.domain.Deadline
 import com.tracker.features.monthly.domain.DeleteScope
 import com.tracker.features.monthly.domain.MonthlyRepository
@@ -18,6 +20,7 @@ import java.time.YearMonth
 
 class MonthlyViewModel(
     private val repository: MonthlyRepository,
+    private val birthdayRepository: BirthdayRepository,
     clock: Clock
 ) : ViewModel() {
 
@@ -30,12 +33,25 @@ class MonthlyViewModel(
     val uiState: StateFlow<MonthlyUiState> = combine(
         selectedMonth,
         repository.observeAllTasks(),
+        birthdayRepository.observeBirthdays(),
         editingTask,
         isAddDialogOpen
-    ) { month, allTasks, editing, addOpen ->
+    ) { month, allTasks, allBirthdays, editing, addOpen ->
         val monthTasks = allTasks
             .filter { it.month == month }
             .sortedBy { it.sortOrder }
+        val monthBirthdays = allBirthdays
+            .filter { it.month == month.monthValue }
+            .sortedBy { it.day }
+            .map { bday ->
+                val dateInYear = bday.dateInYear(month.year)
+                MonthlyBirthdayItem(
+                    id = bday.id,
+                    name = bday.name,
+                    dateLabel = MondayWeekCalendar.formatShortDate(dateInYear),
+                    ageLabel = bday.turningAgeOn(dateInYear)?.let { "Turns $it" }
+                )
+            }
         val incompleteMonths = allTasks
             .asSequence()
             .filter { !it.isCompleted }
@@ -45,6 +61,7 @@ class MonthlyViewModel(
         MonthlyUiState(
             selectedMonth = month,
             tasksForMonth = monthTasks,
+            birthdaysForMonth = monthBirthdays,
             monthsWithIncompleteTasks = incompleteMonths,
             editingTask = editing,
             isAddDialogOpen = addOpen

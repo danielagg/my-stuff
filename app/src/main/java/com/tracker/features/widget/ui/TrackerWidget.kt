@@ -8,6 +8,11 @@ import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
+import com.tracker.features.birthdays.domain.Birthday
+import com.tracker.features.daily.domain.DailyTask
+import com.tracker.features.groceries.domain.GroceryItem
+import com.tracker.features.milestones.domain.Milestone
+import com.tracker.features.monthly.domain.MonthlyTask
 import com.tracker.features.settings.domain.AppSettings
 import com.tracker.features.widget.domain.WidgetDependenciesProvider
 import com.tracker.features.widget.domain.WidgetSnapshot
@@ -34,6 +39,7 @@ class TrackerWidget : GlanceAppWidget() {
         }
     }
 
+    @Suppress("UNCHECKED_CAST")
     private fun observeSnapshot(dependencies: WidgetDependenciesProvider?): Flow<WidgetSnapshot> {
         if (dependencies == null) return flowOf(emptySnapshot())
         return combine(
@@ -41,15 +47,17 @@ class TrackerWidget : GlanceAppWidget() {
             dependencies.monthlyRepository.observeAllTasks(),
             dependencies.milestoneRepository.observeMilestones(),
             dependencies.groceryRepository.observeItems(),
+            dependencies.birthdayRepository.observeBirthdays(),
             dependencies.settingsRepository.observeSettings()
-        ) { dailyTasks, monthlyTasks, milestones, groceryItems, settings ->
+        ) { values ->
             WidgetSnapshotBuilder.build(
                 today = dependencies.clock.today(),
-                dailyTasks = dailyTasks,
-                monthlyTasks = monthlyTasks,
-                milestones = milestones,
-                groceryItems = groceryItems,
-                settings = settings
+                dailyTasks = values[0] as List<DailyTask>,
+                monthlyTasks = values[1] as List<MonthlyTask>,
+                milestones = values[2] as List<Milestone>,
+                groceryItems = values[3] as List<GroceryItem>,
+                birthdays = values[4] as List<Birthday>,
+                settings = values[5] as AppSettings
             )
         }
     }
@@ -62,6 +70,7 @@ class TrackerWidget : GlanceAppWidget() {
             monthlyTasks = dependencies.monthlyRepository.getAllTasks(),
             milestones = dependencies.milestoneRepository.getMilestones(),
             groceryItems = dependencies.groceryRepository.getItems(),
+            birthdays = dependencies.birthdayRepository.getBirthdays(),
             settings = dependencies.settingsRepository.getSettings()
         )
     }
@@ -72,6 +81,7 @@ class TrackerWidget : GlanceAppWidget() {
         dailyTasks = emptyList(),
         milestones = emptyList(),
         grocerySummary = null,
+        upcomingBirthdays = emptyList(),
         settings = AppSettings()
     )
 }

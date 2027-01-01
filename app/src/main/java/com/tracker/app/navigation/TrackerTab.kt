@@ -4,5 +4,5 @@ enum class TrackerTab(val label: String) {
     DAILY("Daily"),
     MONTHS("Months"),
     MILESTONES("Milestones"),
-    SETTINGS("Settings")
+    MORE("More")
 }

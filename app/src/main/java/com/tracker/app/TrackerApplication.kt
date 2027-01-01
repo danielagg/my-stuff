@@ -1,6 +1,7 @@
 package com.tracker.app
 
 import android.app.Application
+import com.tracker.core.designsystem.theme.TrackerColors
 import com.tracker.core.notifications.AndroidReminderScheduler
 import com.tracker.core.notifications.NotificationChannels
 import com.tracker.core.notifications.ReminderScheduler
@@ -9,6 +10,10 @@ import com.tracker.core.storage.JsonFileStore
 import com.tracker.core.storage.WidgetRefreshNotifier
 import com.tracker.core.time.Clock
 import com.tracker.core.time.SystemClock
+import com.tracker.features.birthdays.data.BirthdayStoreDto
+import com.tracker.features.birthdays.data.JsonBirthdayRepository
+import com.tracker.features.birthdays.domain.BirthdayRepository
+import com.tracker.features.birthdays.notifications.BirthdayReminderCalculator
 import com.tracker.features.daily.data.DailyStoreDto
 import com.tracker.features.daily.data.JsonDailyRepository
 import com.tracker.features.daily.domain.DailyRepository
@@ -22,7 +27,7 @@ import com.tracker.features.milestones.domain.MilestoneRepository
 import com.tracker.features.monthly.data.JsonMonthlyRepository
 import com.tracker.features.monthly.data.MonthlyStoreDto
 import com.tracker.features.monthly.domain.MonthlyRepository
-import com.tracker.features.monthly.notifications.MonthlyReminderSyncer
+import com.tracker.features.monthly.notifications.MonthlyReminderCalculator
 import com.tracker.features.settings.data.JsonSettingsRepository
 import com.tracker.features.settings.data.SettingsStoreDto
 import com.tracker.features.settings.domain.SettingsRepository
@@ -98,6 +103,18 @@ class TrackerApplication :
         )
     }
 
+    override val birthdayRepository: BirthdayRepository by lazy {
+        JsonBirthdayRepository(
+            store = JsonFileStore(
+                file = File(filesDir, "birthdays.json"),
+                serializer = BirthdayStoreDto.serializer(),
+                defaultValue = ::BirthdayStoreDto
+            ),
+            widgetRefreshNotifier = widgetRefreshNotifier,
+            onBirthdaysMutated = { syncReminders() }
+        )
+    }
+
     override val settingsRepository: SettingsRepository by lazy {
         JsonSettingsRepository(
             store = JsonFileStore(
@@ -109,20 +126,15 @@ class TrackerApplication :
         )
     }
 
-    private val reminderSyncer: MonthlyReminderSyncer by lazy {
-        MonthlyReminderSyncer(
-            repository = monthlyRepository,
-            scheduler = reminderScheduler,
-            clock = clock
-        )
-    }
+    private val monthlyReminderCalculator = MonthlyReminderCalculator()
+    private val birthdayReminderCalculator = BirthdayReminderCalculator()
 
     override fun onCreate() {
         super.onCreate()
         NotificationChannels.ensureCreated(this)
         appScope.launch {
             val saved = settingsRepository.getSettings().accentColor
-            com.tracker.core.designsystem.theme.TrackerColors.applyAccent(
+            TrackerColors.applyAccent(
                 accentArgb = saved.accentArgb,
                 accentSoftArgb = saved.accentSoftArgb,
                 accentDarkArgb = saved.accentDarkArgb,
@@ -133,6 +145,22 @@ class TrackerApplication :
     }
 
     override suspend fun syncReminders() {
-        runCatching { reminderSyncer.sync() }
+        runCatching {
+            val now = clock.now()
+            val zone = clock.zoneId()
+            val monthlyReminders = monthlyReminderCalculator.calculate(
+                tasks = monthlyRepository.getAllTasks(),
+                now = now,
+                zoneId = zone
+            )
+            val birthdayReminders = birthdayReminderCalculator.calculate(
+                birthdays = birthdayRepository.getBirthdays(),
+                now = now,
+                zoneId = zone
+            )
+            val combined = (monthlyReminders + birthdayReminders)
+                .sortedBy { it.triggerAtMillis }
+            reminderScheduler.syncAll(combined)
+        }
     }
 }

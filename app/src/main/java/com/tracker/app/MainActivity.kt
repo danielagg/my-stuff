@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tracker.app.navigation.TrackerAppShell
 import com.tracker.app.splash.SplashOverlay
 import com.tracker.core.designsystem.theme.TrackerColors
+import com.tracker.features.birthdays.ui.BirthdaysViewModel
 import com.tracker.features.daily.ui.DailyViewModel
 import com.tracker.features.groceries.ui.GroceriesViewModel
 import com.tracker.features.milestones.ui.MilestonesViewModel
@@ -40,6 +41,7 @@ class MainActivity : ComponentActivity() {
     private val groceriesViewModel: GroceriesViewModel by viewModels { viewModelFactory }
     private val monthlyViewModel: MonthlyViewModel by viewModels { viewModelFactory }
     private val milestonesViewModel: MilestonesViewModel by viewModels { viewModelFactory }
+    private val birthdaysViewModel: BirthdaysViewModel by viewModels { viewModelFactory }
     private val settingsViewModel: SettingsViewModel by viewModels { viewModelFactory }
 
     private val notificationPermissionLauncher = registerForActivityResult(
@@ -75,6 +77,7 @@ class MainActivity : ComponentActivity() {
                     groceriesViewModel = groceriesViewModel,
                     monthlyViewModel = monthlyViewModel,
                     milestonesViewModel = milestonesViewModel,
+                    birthdaysViewModel = birthdaysViewModel,
                     settingsViewModel = settingsViewModel
                 )
                 SplashOverlay(

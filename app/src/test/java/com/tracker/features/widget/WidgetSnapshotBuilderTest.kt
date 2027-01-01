@@ -1,5 +1,6 @@
 package com.tracker.features.widget
 
+import com.tracker.features.birthdays.domain.Birthday
 import com.tracker.features.daily.domain.DailyTask
 import com.tracker.features.groceries.domain.GroceryItem
 import com.tracker.features.milestones.domain.Milestone
@@ -150,5 +151,30 @@ class WidgetSnapshotBuilderTest {
 
         assertEquals(2, snapshot.grocerySummary?.totalCount)
         assertEquals(1, snapshot.grocerySummary?.remainingCount)
+    }
+
+    @Test
+    fun upcomingBirthdaysAppearWithin14DaysOrderedBySoonest() {
+        val birthdays = listOf(
+            Birthday(id = "b-far", name = "Far", month = 4, day = 10, birthYear = 1990),
+            Birthday(id = "b-week", name = "Alex", month = 3, day = 22, birthYear = 1997),
+            Birthday(id = "b-today", name = "Mom", month = 3, day = 15, birthYear = 1967),
+            Birthday(id = "b-tmrw", name = "Sam", month = 3, day = 16, birthYear = null)
+        )
+
+        val snapshot = WidgetSnapshotBuilder.build(
+            today = today,
+            dailyTasks = emptyList(),
+            monthlyTasks = emptyList(),
+            milestones = emptyList(),
+            birthdays = birthdays,
+            maxUpcomingBirthdays = 2
+        )
+
+        assertEquals(listOf("b-today", "b-tmrw"), snapshot.upcomingBirthdays.map { it.id })
+        assertTrue(snapshot.upcomingBirthdays[0].isToday)
+        assertEquals("Today! · 60", snapshot.upcomingBirthdays[0].subtitle)
+        assertFalse(snapshot.upcomingBirthdays[1].isToday)
+        assertEquals("Tomorrow", snapshot.upcomingBirthdays[1].subtitle)
     }
 }
