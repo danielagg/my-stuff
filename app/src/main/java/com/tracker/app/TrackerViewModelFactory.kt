@@ -2,6 +2,7 @@ package com.tracker.app
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.tracker.features.backup.ui.BackupViewModel
 import com.tracker.features.birthdays.ui.BirthdaysViewModel
 import com.tracker.features.daily.ui.DailyViewModel
 import com.tracker.features.groceries.ui.GroceriesViewModel
@@ -32,6 +33,9 @@ class TrackerViewModelFactory(
 
         modelClass.isAssignableFrom(SettingsViewModel::class.java) ->
             SettingsViewModel(app.settingsRepository) as T
+
+        modelClass.isAssignableFrom(BackupViewModel::class.java) ->
+            BackupViewModel(app.backupCoordinator, app.settingsRepository) as T
 
         else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }

@@ -21,8 +21,15 @@ class ReminderReceiver : BroadcastReceiver() {
         val id = intent.getIntExtra(EXTRA_ID, 0)
         val title = intent.getStringExtra(EXTRA_TITLE) ?: return
         val body = intent.getStringExtra(EXTRA_BODY).orEmpty()
+        val destination = intent.getStringExtra(EXTRA_DESTINATION)
 
-        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+        val launchIntent = context.packageManager
+            .getLaunchIntentForPackage(context.packageName)
+            ?.apply {
+                if (destination != null) {
+                    putExtra(EXTRA_OPEN_DESTINATION, destination)
+                }
+            }
         val contentIntent = launchIntent?.let {
             PendingIntent.getActivity(
                 context,
@@ -56,5 +63,7 @@ class ReminderReceiver : BroadcastReceiver() {
         const val EXTRA_ID = "reminder_id"
         const val EXTRA_TITLE = "reminder_title"
         const val EXTRA_BODY = "reminder_body"
+        const val EXTRA_DESTINATION = "reminder_destination"
+        const val EXTRA_OPEN_DESTINATION = "open_destination"
     }
 }

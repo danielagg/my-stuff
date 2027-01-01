@@ -18,4 +18,5 @@ interface MonthlyRepository {
     suspend fun toggleCompletion(id: String)
     suspend fun deleteTask(id: String, scope: DeleteScope = DeleteScope.SINGLE_MONTH)
     suspend fun reorderMonth(month: YearMonth, orderedIds: List<String>)
+    suspend fun replaceAll(tasks: List<MonthlyTask>)
 }

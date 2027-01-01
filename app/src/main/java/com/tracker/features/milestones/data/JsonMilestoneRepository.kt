@@ -15,7 +15,8 @@ import java.util.UUID
 
 class JsonMilestoneRepository(
     private val store: JsonFileStore<MilestoneStoreDto>,
-    private val widgetRefreshNotifier: WidgetRefreshNotifier = WidgetRefreshNotifier.NoOp
+    private val widgetRefreshNotifier: WidgetRefreshNotifier = WidgetRefreshNotifier.NoOp,
+    private val onDataMutated: suspend () -> Unit = {}
 ) : MilestoneRepository {
 
     private val mutex = Mutex()
@@ -52,6 +53,7 @@ class JsonMilestoneRepository(
             milestone
         }
         widgetRefreshNotifier.refresh()
+        onDataMutated()
         return created
     }
 
@@ -73,7 +75,10 @@ class JsonMilestoneRepository(
             persistLocked(updated)
             true
         }
-        if (changed) widgetRefreshNotifier.refresh()
+        if (changed) {
+            widgetRefreshNotifier.refresh()
+            onDataMutated()
+        }
     }
 
     override suspend fun stepProgress(id: String, delta: Int) {
@@ -99,7 +104,10 @@ class JsonMilestoneRepository(
             persistLocked(updated)
             true
         }
-        if (changed) widgetRefreshNotifier.refresh()
+        if (changed) {
+            widgetRefreshNotifier.refresh()
+            onDataMutated()
+        }
     }
 
     override suspend fun deleteMilestone(id: String) {
@@ -112,7 +120,10 @@ class JsonMilestoneRepository(
             persistLocked(reindexed)
             true
         }
-        if (changed) widgetRefreshNotifier.refresh()
+        if (changed) {
+            widgetRefreshNotifier.refresh()
+            onDataMutated()
+        }
     }
 
     override suspend fun reorder(orderedIds: List<String>) {
@@ -132,7 +143,21 @@ class JsonMilestoneRepository(
             persistLocked(reordered)
             true
         }
-        if (changed) widgetRefreshNotifier.refresh()
+        if (changed) {
+            widgetRefreshNotifier.refresh()
+            onDataMutated()
+        }
+    }
+
+    override suspend fun replaceAll(milestones: List<Milestone>) {
+        mutex.withLock {
+            val normalized = milestones
+                .sortedBy { it.sortOrder }
+                .mapIndexed { index, item -> item.copy(sortOrder = index) }
+            persistLocked(normalized)
+            loaded = true
+        }
+        widgetRefreshNotifier.refresh()
     }
 
     private suspend fun ensureLoadedLocked() {

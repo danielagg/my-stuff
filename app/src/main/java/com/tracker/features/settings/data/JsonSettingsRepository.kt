@@ -14,7 +14,8 @@ import kotlinx.coroutines.sync.withLock
 
 class JsonSettingsRepository(
     private val store: JsonFileStore<SettingsStoreDto>,
-    private val widgetRefreshNotifier: WidgetRefreshNotifier = WidgetRefreshNotifier.NoOp
+    private val widgetRefreshNotifier: WidgetRefreshNotifier = WidgetRefreshNotifier.NoOp,
+    private val onAppearanceMutated: suspend () -> Unit = {}
 ) : SettingsRepository {
 
     private val mutex = Mutex()
@@ -32,22 +33,75 @@ class JsonSettingsRepository(
     }
 
     override suspend fun setAccentColor(accentColor: AccentColor) {
-        mutate { current -> current.copy(accentColor = accentColor) }
+        mutate(refreshWidget = true, notifyBackup = true) { current ->
+            current.copy(accentColor = accentColor)
+        }
     }
 
     override suspend fun setWidgetTransparency(percent: Int) {
         val clamped = percent.coerceIn(0, 100)
-        mutate { current -> current.copy(widgetTransparencyPercent = clamped) }
+        mutate(refreshWidget = true, notifyBackup = true) { current ->
+            current.copy(widgetTransparencyPercent = clamped)
+        }
     }
 
     override suspend fun setWidgetGlassEffect(enabled: Boolean) {
-        mutate { current -> current.copy(widgetGlassEffect = enabled) }
+        mutate(refreshWidget = true, notifyBackup = true) { current ->
+            current.copy(widgetGlassEffect = enabled)
+        }
+    }
+
+    override suspend fun markOnboardingCompleted() {
+        mutate(refreshWidget = false, notifyBackup = false) { current ->
+            current.copy(hasCompletedOnboarding = true)
+        }
+    }
+
+    override suspend fun setBackupFolder(uri: String?, label: String?) {
+        mutate(refreshWidget = false, notifyBackup = false) { current ->
+            current.copy(
+                backupFolderUri = uri,
+                backupFolderLabel = label,
+                backupNudgeCompleted = if (uri != null) true else current.backupNudgeCompleted
+            )
+        }
+    }
+
+    override suspend fun recordLastBackup(epochMillis: Long) {
+        mutate(refreshWidget = false, notifyBackup = false) { current ->
+            current.copy(lastBackupEpochMillis = epochMillis)
+        }
+    }
+
+    override suspend fun recordFirstDataTimestampIfUnset(epochMillis: Long) {
+        mutate(refreshWidget = false, notifyBackup = false) { current ->
+            if (current.backupNudgeFirstDataEpochMillis != null) current
+            else current.copy(backupNudgeFirstDataEpochMillis = epochMillis)
+        }
+    }
+
+    override suspend fun markBackupNudgeCompleted() {
+        mutate(refreshWidget = false, notifyBackup = false) { current ->
+            current.copy(backupNudgeCompleted = true)
+        }
+    }
+
+    override suspend fun applyRestoredAppearance(
+        accentColor: AccentColor,
+        widgetTransparencyPercent: Int,
+        widgetGlassEffect: Boolean
+    ) {
+        mutate(refreshWidget = true, notifyBackup = false) { current ->
+            current.copy(
+                accentColor = accentColor,
+                widgetTransparencyPercent = widgetTransparencyPercent.coerceIn(0, 100),
+                widgetGlassEffect = widgetGlassEffect
+            )
+        }
     }
 
     private suspend fun ensureLoaded() {
-        mutex.withLock {
-            loadLocked()
-        }
+        mutex.withLock { loadLocked() }
     }
 
     private suspend fun loadLocked() {
@@ -56,15 +110,27 @@ class JsonSettingsRepository(
         loaded = true
     }
 
-    private suspend fun mutate(transform: (AppSettings) -> AppSettings) {
+    private suspend fun mutate(
+        refreshWidget: Boolean,
+        notifyBackup: Boolean,
+        transform: (AppSettings) -> AppSettings
+    ) {
+        var changed = false
         mutex.withLock {
             loadLocked()
-            val updated = transform(settingsFlow.value).let { next ->
+            val prev = settingsFlow.value
+            val updated = transform(prev).let { next ->
                 next.copy(widgetTransparencyPercent = next.widgetTransparencyPercent.coerceIn(0, 100))
             }
-            store.write(updated.toDto())
-            settingsFlow.value = updated
+            if (updated != prev) {
+                store.write(updated.toDto())
+                settingsFlow.value = updated
+                changed = true
+            }
         }
-        widgetRefreshNotifier.refresh()
+        if (changed) {
+            if (refreshWidget) widgetRefreshNotifier.refresh()
+            if (notifyBackup) onAppearanceMutated()
+        }
     }
 }

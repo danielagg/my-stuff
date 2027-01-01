@@ -15,7 +15,8 @@ import java.util.UUID
 
 class JsonDailyRepository(
     private val store: JsonFileStore<DailyStoreDto>,
-    private val widgetRefreshNotifier: WidgetRefreshNotifier = WidgetRefreshNotifier.NoOp
+    private val widgetRefreshNotifier: WidgetRefreshNotifier = WidgetRefreshNotifier.NoOp,
+    private val onDataMutated: suspend () -> Unit = {}
 ) : DailyRepository {
 
     private val mutex = Mutex()
@@ -112,6 +113,19 @@ class JsonDailyRepository(
             val updated = transform(tasksFlow.value).sortedBy { it.sortOrder }
             store.write(DailyStoreDto(tasks = updated.map { it.toDto() }))
             tasksFlow.value = updated
+        }
+        widgetRefreshNotifier.refresh()
+        onDataMutated()
+    }
+
+    override suspend fun replaceAll(tasks: List<DailyTask>) {
+        mutex.withLock {
+            val normalized = tasks
+                .sortedBy { it.sortOrder }
+                .mapIndexed { index, task -> task.copy(sortOrder = index) }
+            store.write(DailyStoreDto(tasks = normalized.map { it.toDto() }))
+            tasksFlow.value = normalized
+            loaded = true
         }
         widgetRefreshNotifier.refresh()
     }

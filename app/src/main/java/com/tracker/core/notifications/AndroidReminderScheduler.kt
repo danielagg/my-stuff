@@ -72,6 +72,7 @@ class AndroidReminderScheduler(
             putExtra(ReminderReceiver.EXTRA_ID, reminder.requestCode)
             putExtra(ReminderReceiver.EXTRA_TITLE, reminder.title)
             putExtra(ReminderReceiver.EXTRA_BODY, reminder.body)
+            reminder.destination?.let { putExtra(ReminderReceiver.EXTRA_DESTINATION, it) }
         }
         return PendingIntent.getBroadcast(
             context,

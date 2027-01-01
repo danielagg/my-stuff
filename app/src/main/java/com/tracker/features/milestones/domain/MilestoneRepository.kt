@@ -14,4 +14,5 @@ interface MilestoneRepository {
     suspend fun stepProgress(id: String, delta: Int)
     suspend fun deleteMilestone(id: String)
     suspend fun reorder(orderedIds: List<String>)
+    suspend fun replaceAll(milestones: List<Milestone>)
 }

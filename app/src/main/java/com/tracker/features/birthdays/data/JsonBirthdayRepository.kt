@@ -90,6 +90,14 @@ class JsonBirthdayRepository(
         if (changed) notifyMutated()
     }
 
+    override suspend fun replaceAll(birthdays: List<Birthday>) {
+        mutex.withLock {
+            persistLocked(birthdays)
+            loaded = true
+        }
+        widgetRefreshNotifier.refresh()
+    }
+
     private suspend fun ensureLoadedLocked() {
         if (loaded) return
         val dto = store.read()

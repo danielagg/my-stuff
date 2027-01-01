@@ -11,4 +11,5 @@ interface DailyRepository {
     suspend fun toggleCompletion(id: String, date: LocalDate)
     suspend fun deleteTask(id: String)
     suspend fun reorder(orderedIds: List<String>)
+    suspend fun replaceAll(tasks: List<DailyTask>)
 }

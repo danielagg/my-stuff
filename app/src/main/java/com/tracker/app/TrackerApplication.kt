@@ -10,6 +10,9 @@ import com.tracker.core.storage.JsonFileStore
 import com.tracker.core.storage.WidgetRefreshNotifier
 import com.tracker.core.time.Clock
 import com.tracker.core.time.SystemClock
+import com.tracker.features.backup.data.BackupCoordinator
+import com.tracker.features.backup.data.SafBackupFileGateway
+import com.tracker.features.backup.domain.BackupNudgeCalculator
 import com.tracker.features.birthdays.data.BirthdayStoreDto
 import com.tracker.features.birthdays.data.JsonBirthdayRepository
 import com.tracker.features.birthdays.domain.BirthdayRepository
@@ -64,7 +67,8 @@ class TrackerApplication :
                 serializer = DailyStoreDto.serializer(),
                 defaultValue = ::DailyStoreDto
             ),
-            widgetRefreshNotifier = widgetRefreshNotifier
+            widgetRefreshNotifier = widgetRefreshNotifier,
+            onDataMutated = { onAnyUserDataMutated() }
         )
     }
 
@@ -76,7 +80,10 @@ class TrackerApplication :
                 defaultValue = ::MonthlyStoreDto
             ),
             widgetRefreshNotifier = widgetRefreshNotifier,
-            onTasksMutated = { syncReminders() }
+            onTasksMutated = {
+                syncReminders()
+                onAnyUserDataMutated()
+            }
         )
     }
 
@@ -87,7 +94,8 @@ class TrackerApplication :
                 serializer = MilestoneStoreDto.serializer(),
                 defaultValue = ::MilestoneStoreDto
             ),
-            widgetRefreshNotifier = widgetRefreshNotifier
+            widgetRefreshNotifier = widgetRefreshNotifier,
+            onDataMutated = { onAnyUserDataMutated() }
         )
     }
 
@@ -99,7 +107,8 @@ class TrackerApplication :
                 defaultValue = ::GroceryStoreDto
             ),
             clock = clock,
-            widgetRefreshNotifier = widgetRefreshNotifier
+            widgetRefreshNotifier = widgetRefreshNotifier,
+            onDataMutated = { onAnyUserDataMutated() }
         )
     }
 
@@ -111,7 +120,10 @@ class TrackerApplication :
                 defaultValue = ::BirthdayStoreDto
             ),
             widgetRefreshNotifier = widgetRefreshNotifier,
-            onBirthdaysMutated = { syncReminders() }
+            onBirthdaysMutated = {
+                syncReminders()
+                onAnyUserDataMutated()
+            }
         )
     }
 
@@ -122,7 +134,22 @@ class TrackerApplication :
                 serializer = SettingsStoreDto.serializer(),
                 defaultValue = ::SettingsStoreDto
             ),
-            widgetRefreshNotifier = widgetRefreshNotifier
+            widgetRefreshNotifier = widgetRefreshNotifier,
+            onAppearanceMutated = { onAnyUserDataMutated() }
+        )
+    }
+
+    val backupCoordinator: BackupCoordinator by lazy {
+        BackupCoordinator(
+            dailyRepository = dailyRepository,
+            monthlyRepository = monthlyRepository,
+            milestoneRepository = milestoneRepository,
+            groceryRepository = groceryRepository,
+            birthdayRepository = birthdayRepository,
+            settingsRepository = settingsRepository,
+            fileGateway = SafBackupFileGateway(this),
+            clock = clock,
+            onSyncReminders = { syncReminders() }
         )
     }
 
@@ -133,14 +160,24 @@ class TrackerApplication :
         super.onCreate()
         NotificationChannels.ensureCreated(this)
         appScope.launch {
-            val saved = settingsRepository.getSettings().accentColor
+            val savedSettings = settingsRepository.getSettings()
+            val accent = savedSettings.accentColor
             TrackerColors.applyAccent(
-                accentArgb = saved.accentArgb,
-                accentSoftArgb = saved.accentSoftArgb,
-                accentDarkArgb = saved.accentDarkArgb,
-                onAccentArgb = saved.onAccentArgb
+                accentArgb = accent.accentArgb,
+                accentSoftArgb = accent.accentSoftArgb,
+                accentDarkArgb = accent.accentDarkArgb,
+                onAccentArgb = accent.onAccentArgb
             )
+            if (!savedSettings.hasCompletedOnboarding && backupCoordinator.hasAnyUserData()) {
+                settingsRepository.markOnboardingCompleted()
+            }
             syncReminders()
+        }
+    }
+
+    private fun onAnyUserDataMutated() {
+        appScope.launch {
+            runCatching { backupCoordinator.onDataMutated() }
         }
     }
 
@@ -148,6 +185,7 @@ class TrackerApplication :
         runCatching {
             val now = clock.now()
             val zone = clock.zoneId()
+            val nowMillis = now.atZone(zone).toInstant().toEpochMilli()
             val monthlyReminders = monthlyReminderCalculator.calculate(
                 tasks = monthlyRepository.getAllTasks(),
                 now = now,
@@ -158,7 +196,13 @@ class TrackerApplication :
                 now = now,
                 zoneId = zone
             )
-            val combined = (monthlyReminders + birthdayReminders)
+            val backupNudge = listOfNotNull(
+                BackupNudgeCalculator.calculate(
+                    settings = settingsRepository.getSettings(),
+                    nowMillis = nowMillis
+                )
+            )
+            val combined = (monthlyReminders + birthdayReminders + backupNudge)
                 .sortedBy { it.triggerAtMillis }
             reminderScheduler.syncAll(combined)
         }

@@ -25,10 +25,15 @@ import com.tracker.core.designsystem.components.MinimalDivider
 import com.tracker.core.designsystem.theme.TrackerColors
 import com.tracker.core.designsystem.theme.TrackerSpacing
 import com.tracker.core.designsystem.theme.TrackerTypography
+import com.tracker.features.backup.ui.BackupSettingsCard
 
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
+    onSelectBackupFolder: () -> Unit,
+    onDisableAutoBackup: () -> Unit,
+    onExportJson: () -> Unit,
+    onImportJson: () -> Unit,
     onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -77,6 +82,16 @@ fun SettingsScreen(
                 ),
             verticalArrangement = Arrangement.spacedBy(TrackerSpacing.Lg)
         ) {
+            SettingsSection(title = "LOCAL BACKUP") {
+                BackupSettingsCard(
+                    settings = settings,
+                    onSelectFolder = onSelectBackupFolder,
+                    onDisableAutoBackup = onDisableAutoBackup,
+                    onExportJson = onExportJson,
+                    onImportJson = onImportJson
+                )
+            }
+
             SettingsSection(title = "ACCENT COLOR") {
                 AccentColorPicker(
                     selected = settings.accentColor,

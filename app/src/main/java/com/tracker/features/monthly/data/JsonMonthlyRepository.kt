@@ -134,6 +134,15 @@ class JsonMonthlyRepository(
         }
     }
 
+    override suspend fun replaceAll(tasks: List<MonthlyTask>) {
+        mutex.withLock {
+            store.write(MonthlyStoreDto(tasks = tasks.map { MonthlyTaskDto.fromDomain(it) }))
+            tasksFlow.value = tasks
+            loaded = true
+        }
+        widgetRefreshNotifier.refresh()
+    }
+
     private suspend fun ensureLoaded() {
         mutex.withLock {
             if (!loaded) {

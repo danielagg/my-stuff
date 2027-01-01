@@ -17,7 +17,8 @@ import java.util.UUID
 class JsonGroceryRepository(
     private val store: JsonFileStore<GroceryStoreDto>,
     private val clock: Clock,
-    private val widgetRefreshNotifier: WidgetRefreshNotifier = WidgetRefreshNotifier.NoOp
+    private val widgetRefreshNotifier: WidgetRefreshNotifier = WidgetRefreshNotifier.NoOp,
+    private val onDataMutated: suspend () -> Unit = {}
 ) : GroceryRepository {
 
     private val mutex = Mutex()
@@ -130,6 +131,17 @@ class JsonGroceryRepository(
             val updated = reindex(pruneExpired(transform(active), today))
             store.write(GroceryStoreDto(items = updated.map { it.toDto() }))
             itemsFlow.value = updated
+        }
+        widgetRefreshNotifier.refresh()
+        onDataMutated()
+    }
+
+    override suspend fun replaceAll(items: List<GroceryItem>) {
+        mutex.withLock {
+            val active = reindex(pruneExpired(items, clock.today()))
+            store.write(GroceryStoreDto(items = active.map { it.toDto() }))
+            itemsFlow.value = active
+            loaded = true
         }
         widgetRefreshNotifier.refresh()
     }
