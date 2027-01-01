@@ -50,7 +50,7 @@ fun TrackerWidgetContent(snapshot: WidgetSnapshot) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Tracker",
+                text = "My Stuff",
                 style = TextStyle(
                     color = WidgetColors.Peach,
                     fontSize = 15.sp,

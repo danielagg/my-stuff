@@ -1,4 +1,4 @@
-# Tracker
+# My Stuff
 
 A dead-simple, 100% local, offline-first Android personal tracker — no cloud, no accounts, no telemetry, no internet permission.
 

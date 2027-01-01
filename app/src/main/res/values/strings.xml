@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Tracker</string>
-    <string name="widget_label">Tracker</string>
+    <string name="app_name">My Stuff</string>
+    <string name="widget_label">My Stuff</string>
     <string name="widget_description">Full-page view of upcoming tasks, daily checklist, and milestones.</string>
     <string name="notification_channel_name">Task Reminders</string>
     <string name="notification_channel_description">Local deadline and Monday reminders for monthly tasks.</string>
