@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "com.tracker2027"
+    namespace = "com.tracker"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.tracker2027"
+        applicationId = "com.tracker"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

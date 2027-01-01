@@ -1,6 +1,6 @@
-# 2027 Tracker
+# Tracker
 
-A dead-simple, 100% local, offline-first Android personal tracker for 2027 — no cloud, no accounts, no telemetry, no internet permission.
+A dead-simple, 100% local, offline-first Android personal tracker — no cloud, no accounts, no telemetry, no internet permission.
 
 > **Status:** Built & verified locally (Kotlin + Jetpack Compose + Jetpack Glance)
 
@@ -23,8 +23,8 @@ A dead-simple, 100% local, offline-first Android personal tracker for 2027 — n
 - Resets automatically each day.
 - Add, edit, reorder, and delete daily items.
 
-### Tab 2: Months (2027)
-- Browse each month of 2027 (Jan–Dec).
+### Tab 2: Months
+- Browse every month of any year (Jan–Dec, with quick year switching).
 - **Priority = Order:** Tasks are prioritized purely by how you sort them (drag-to-reorder). Top of the list = highest priority.
 - **Exact or Vague Deadlines:**
   - *Exact deadline:* Assigned to a specific date (e.g., `2027-03-15`).
@@ -48,7 +48,7 @@ Built with **Jetpack Glance**, sized for a full home screen page (resizable) as 
 
 1. **Top — Next / Most Important:** Top upcoming & highest-priority monthly tasks with quick check-off.
 2. **Middle — Today:** Your daily checklist with quick check-off right from the home screen.
-3. **Bottom — Milestones:** Compact progress bars keeping your 2027 goals visible at a glance.
+3. **Bottom — Milestones:** Compact progress bars keeping your goals visible at a glance.
 
 Matches the app's **black & peach** minimalist theme.
 
@@ -91,7 +91,7 @@ Matches the app's **black & peach** minimalist theme.
 Organized by **feature slices** (subfolders over flat files), with pure-Kotlin domain layers and small, focused files:
 
 ```text
-app/src/main/java/com/tracker2027/
+app/src/main/java/com/tracker/
 ├── core/
 │   ├── designsystem/
 │   │   ├── theme/            # Black & Peach palette, typography, spacing tokens
