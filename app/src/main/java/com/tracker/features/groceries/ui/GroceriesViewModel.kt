@@ -70,4 +70,10 @@ class GroceriesViewModel(
             repository.clearChecked(today)
         }
     }
+
+    fun reorder(orderedIds: List<String>) {
+        viewModelScope.launch {
+            repository.reorder(orderedIds)
+        }
+    }
 }

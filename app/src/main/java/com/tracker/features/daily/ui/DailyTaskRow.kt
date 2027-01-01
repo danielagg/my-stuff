@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -18,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.tracker.core.designsystem.components.DragReorderState
 import com.tracker.core.designsystem.components.MinimalCheckbox
 import com.tracker.core.designsystem.components.dragHandleGesture
+import com.tracker.core.designsystem.components.longPressDragGesture
 import com.tracker.core.designsystem.icons.DragHandleIcon
 import com.tracker.core.designsystem.theme.TrackerColors
 import com.tracker.core.designsystem.theme.TrackerSpacing
@@ -47,6 +49,7 @@ fun DailyTaskRow(
         modifier = modifier
             .fillMaxWidth()
             .background(rowBackground)
+            .longPressDragGesture(itemKey = item.id, currentIndex = index, state = dragState)
             .padding(horizontal = TrackerSpacing.Md, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -68,12 +71,12 @@ fun DailyTaskRow(
         Spacer(modifier = Modifier.width(TrackerSpacing.Sm))
         Box(
             modifier = Modifier
+                .size(36.dp)
                 .dragHandleGesture(
                     itemKey = item.id,
                     currentIndex = index,
                     state = dragState
-                )
-                .padding(6.dp),
+                ),
             contentAlignment = Alignment.Center
         ) {
             DragHandleIcon(

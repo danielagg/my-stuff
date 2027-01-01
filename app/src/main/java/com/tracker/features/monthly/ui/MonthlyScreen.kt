@@ -49,11 +49,6 @@ fun MonthlyScreen(
     val monthName = uiState.selectedMonth.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
 
     val displayTasks = remember { mutableStateListOf<MonthlyTask>() }
-    LaunchedEffect(uiState.tasksForMonth) {
-        displayTasks.clear()
-        displayTasks.addAll(uiState.tasksForMonth)
-    }
-
     val listState = rememberLazyListState()
     val dragState = rememberDragReorderState(
         listState = listState,
@@ -67,6 +62,13 @@ fun MonthlyScreen(
             viewModel.reorderTasks(displayTasks.map { it.id })
         }
     )
+
+    LaunchedEffect(uiState.tasksForMonth, dragState.draggedKey) {
+        if (dragState.draggedKey == null) {
+            displayTasks.clear()
+            displayTasks.addAll(uiState.tasksForMonth)
+        }
+    }
 
     Column(
         modifier = modifier

@@ -19,10 +19,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,21 +42,26 @@ fun MilestonesScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var orderedMilestones by remember(uiState.milestones) { mutableStateOf(uiState.milestones) }
+    val orderedMilestones = remember { mutableStateListOf<com.tracker.features.milestones.domain.Milestone>() }
     val listState = rememberLazyListState()
     val dragState = rememberDragReorderState(
         listState = listState,
         onMove = { from, to ->
             if (from in orderedMilestones.indices && to in orderedMilestones.indices) {
-                orderedMilestones = orderedMilestones.toMutableList().apply {
-                    add(to, removeAt(from))
-                }
+                orderedMilestones.add(to, orderedMilestones.removeAt(from))
             }
         },
         onDragEnd = {
             viewModel.reorder(orderedMilestones.map { it.id })
         }
     )
+
+    LaunchedEffect(uiState.milestones, dragState.draggedKey) {
+        if (dragState.draggedKey == null) {
+            orderedMilestones.clear()
+            orderedMilestones.addAll(uiState.milestones)
+        }
+    }
 
     Column(
         modifier = modifier

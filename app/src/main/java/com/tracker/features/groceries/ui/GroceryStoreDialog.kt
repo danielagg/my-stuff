@@ -10,13 +10,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,6 +38,8 @@ import com.tracker.core.designsystem.components.GhostButton
 import com.tracker.core.designsystem.components.MinimalDialog
 import com.tracker.core.designsystem.components.MinimalDivider
 import com.tracker.core.designsystem.components.MinimalTextField
+import com.tracker.core.designsystem.components.draggableItemContainer
+import com.tracker.core.designsystem.components.rememberDragReorderState
 import com.tracker.core.designsystem.icons.PlusIcon
 import com.tracker.core.designsystem.theme.TrackerColors
 import com.tracker.core.designsystem.theme.TrackerSpacing
@@ -47,10 +52,30 @@ fun GroceryStoreDialog(
     onToggleItem: (String) -> Unit,
     onDeleteItem: (String) -> Unit,
     onClearChecked: () -> Unit,
+    onReorder: (List<String>) -> Unit,
     onDismiss: () -> Unit
 ) {
     var draft by remember { mutableStateOf("") }
     val canAdd = draft.isNotBlank()
+
+    val localItems = remember { mutableStateListOf<GroceryItemUi>() }
+    val listState = rememberLazyListState()
+    val dragState = rememberDragReorderState(
+        listState = listState,
+        onMove = { from, to ->
+            if (from in localItems.indices && to in localItems.indices) {
+                localItems.add(to, localItems.removeAt(from))
+            }
+        },
+        onDragEnd = { onReorder(localItems.map { it.id }) }
+    )
+
+    LaunchedEffect(uiState.items, dragState.draggedKey) {
+        if (dragState.draggedKey == null) {
+            localItems.clear()
+            localItems.addAll(uiState.items)
+        }
+    }
 
     fun submitDraft() {
         val cleaned = draft.trim()
@@ -62,7 +87,8 @@ fun GroceryStoreDialog(
 
     MinimalDialog(
         title = "At the store",
-        onDismiss = onDismiss
+        onDismiss = onDismiss,
+        scrollable = false
     ) {
         if (uiState.hasItems) {
             val summaryText = when {
@@ -115,27 +141,31 @@ fun GroceryStoreDialog(
             }
         }
 
-        if (!uiState.hasItems) {
+        if (localItems.isEmpty()) {
             BasicText(
                 text = "Nothing on your list yet",
                 style = TrackerTypography.BodyMuted.copy(color = TrackerColors.TextMuted),
                 modifier = Modifier.padding(vertical = TrackerSpacing.Md)
             )
         } else {
-            Column(
+            LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 340.dp)
-                    .verticalScroll(rememberScrollState())
             ) {
-                uiState.items.forEachIndexed { index, item ->
-                    GroceryItemRow(
-                        item = item,
-                        onToggle = { onToggleItem(item.id) },
-                        onDelete = { onDeleteItem(item.id) }
-                    )
-                    if (index < uiState.items.lastIndex) {
-                        MinimalDivider()
+                itemsIndexed(items = localItems, key = { _, item -> item.id }) { index, item ->
+                    Column(modifier = Modifier.draggableItemContainer(item.id, dragState)) {
+                        GroceryItemRow(
+                            item = item,
+                            index = index,
+                            dragState = dragState,
+                            onToggle = { onToggleItem(item.id) },
+                            onDelete = { onDeleteItem(item.id) }
+                        )
+                        if (index < localItems.lastIndex) {
+                            MinimalDivider()
+                        }
                     }
                 }
             }

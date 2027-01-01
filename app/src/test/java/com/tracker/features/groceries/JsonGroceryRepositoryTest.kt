@@ -145,6 +145,30 @@ class JsonGroceryRepositoryTest {
         assertTrue(loaded[1].isCheckedOn(day))
     }
 
+    @Test
+    fun reorder_persistsCustomOrderAndNewItemsStillGoToTop() = runTest {
+        val repo1 = createRepository()
+        val first = repo1.addItem("Milk")
+        val second = repo1.addItem("Eggs")
+        val third = repo1.addItem("Bread")
+        assertEquals(listOf(third.id, second.id, first.id), repo1.getItems().map { it.id })
+
+        repo1.reorder(listOf(first.id, third.id, second.id))
+        assertEquals(listOf(first.id, third.id, second.id), repo1.getItems().map { it.id })
+
+        val newest = repo1.addItem("Coffee")
+        assertEquals(
+            listOf(newest.id, first.id, third.id, second.id),
+            repo1.getItems().map { it.id }
+        )
+
+        val repo2 = createRepository()
+        assertEquals(
+            listOf(newest.id, first.id, third.id, second.id),
+            repo2.getItems().map { it.id }
+        )
+    }
+
     private class FakeClock(var currentDate: LocalDate) : Clock {
         override fun today(): LocalDate = currentDate
         override fun now(): LocalDateTime = currentDate.atTime(12, 0)

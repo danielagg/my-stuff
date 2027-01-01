@@ -15,21 +15,24 @@ data class GroceryItemDto(
     val id: String,
     val name: String,
     val checkedOnDate: String? = null,
-    val createdAtMillis: Long = 0L
+    val createdAtMillis: Long = 0L,
+    val sortOrder: Int? = null
 )
 
-internal fun GroceryItemDto.toDomain(): GroceryItem = GroceryItem(
+internal fun GroceryItemDto.toDomain(fallbackOrder: Int): GroceryItem = GroceryItem(
     id = id,
     name = name,
     checkedOnDate = checkedOnDate?.let { raw ->
         runCatching { LocalDate.parse(raw) }.getOrNull()
     },
-    createdAtMillis = createdAtMillis
+    createdAtMillis = createdAtMillis,
+    sortOrder = sortOrder ?: fallbackOrder
 )
 
 internal fun GroceryItem.toDto(): GroceryItemDto = GroceryItemDto(
     id = id,
     name = name,
     checkedOnDate = checkedOnDate?.toString(),
-    createdAtMillis = createdAtMillis
+    createdAtMillis = createdAtMillis,
+    sortOrder = sortOrder
 )

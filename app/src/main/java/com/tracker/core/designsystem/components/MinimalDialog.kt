@@ -2,6 +2,7 @@ package com.tracker.core.designsystem.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -12,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +29,7 @@ import com.tracker.core.designsystem.theme.TrackerTypography
 fun MinimalDialog(
     title: String,
     onDismiss: () -> Unit,
+    scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Dialog(
@@ -36,15 +37,17 @@ fun MinimalDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         val shape = RoundedCornerShape(12.dp)
+        val containerModifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = TrackerSpacing.Md)
+            .clip(shape)
+            .background(TrackerColors.Surface)
+            .border(1.dp, TrackerColors.Border, shape)
+            .padding(TrackerSpacing.Lg)
+            .let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }
+
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = TrackerSpacing.Md)
-                .clip(shape)
-                .background(TrackerColors.Surface)
-                .border(1.dp, TrackerColors.Border, shape)
-                .padding(TrackerSpacing.Lg)
-                .verticalScroll(rememberScrollState()),
+            modifier = containerModifier,
             verticalArrangement = Arrangement.spacedBy(TrackerSpacing.Md)
         ) {
             Row(

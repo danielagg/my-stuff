@@ -3,10 +3,12 @@ package com.tracker.features.monthly.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.tracker.core.designsystem.components.DragReorderState
 import com.tracker.core.designsystem.components.MinimalCheckbox
 import com.tracker.core.designsystem.components.dragHandleGesture
+import com.tracker.core.designsystem.components.longPressDragGesture
 import com.tracker.core.designsystem.icons.DragHandleIcon
 import com.tracker.core.designsystem.theme.TrackerColors
 import com.tracker.core.designsystem.theme.TrackerSpacing
@@ -36,6 +39,8 @@ fun MonthlyTaskRow(
     onEdit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isDragging = dragState.draggedKey == task.id
+    val rowBg = if (isDragging) TrackerColors.SurfaceElevated else TrackerColors.Background
     val metadata = buildTaskMetadata(task)
     val titleStyle = if (task.isCompleted) {
         TrackerTypography.Body.copy(
@@ -49,7 +54,8 @@ fun MonthlyTaskRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(TrackerColors.Background)
+            .background(rowBg)
+            .longPressDragGesture(itemKey = task.id, currentIndex = index, state = dragState)
             .clickable(onClick = onEdit)
             .padding(horizontal = TrackerSpacing.Md, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -82,15 +88,20 @@ fun MonthlyTaskRow(
             }
         }
 
-        DragHandleIcon(
+        Box(
             modifier = Modifier
+                .size(36.dp)
                 .dragHandleGesture(
                     itemKey = task.id,
                     currentIndex = index,
                     state = dragState
-                )
-                .padding(6.dp)
-        )
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            DragHandleIcon(
+                color = if (isDragging) TrackerColors.Peach else TrackerColors.TextMuted
+            )
+        }
     }
 }
 

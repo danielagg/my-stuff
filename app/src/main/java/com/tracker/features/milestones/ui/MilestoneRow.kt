@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.tracker.core.designsystem.components.DragReorderState
 import com.tracker.core.designsystem.components.MinimalProgressBar
 import com.tracker.core.designsystem.components.dragHandleGesture
+import com.tracker.core.designsystem.components.longPressDragGesture
 import com.tracker.core.designsystem.icons.DragHandleIcon
 import com.tracker.core.designsystem.icons.MinusIcon
 import com.tracker.core.designsystem.icons.PlusIcon
@@ -52,6 +53,7 @@ fun MilestoneRow(
             .clip(cardShape)
             .background(TrackerColors.Surface)
             .border(1.dp, borderColor, cardShape)
+            .longPressDragGesture(itemKey = milestone.id, currentIndex = index, state = dragState)
             .clickable(onClick = onClick)
             .padding(horizontal = TrackerSpacing.Md, vertical = 14.dp)
     ) {

@@ -44,7 +44,8 @@ class JsonGroceryRepository(
                 id = UUID.randomUUID().toString(),
                 name = cleaned,
                 checkedOnDate = null,
-                createdAtMillis = timestamp
+                createdAtMillis = timestamp,
+                sortOrder = 0
             )
             listOf(created) + current
         }
@@ -76,12 +77,29 @@ class JsonGroceryRepository(
         }
     }
 
+    override suspend fun reorder(orderedIds: List<String>) {
+        mutate { current ->
+            val byId = current.associateBy { it.id }
+            val seen = HashSet<String>(orderedIds.size)
+            val reordered = buildList {
+                for (id in orderedIds) {
+                    val item = byId[id]
+                    if (item != null && seen.add(id)) add(item)
+                }
+                for (item in current) {
+                    if (seen.add(item.id)) add(item)
+                }
+            }
+            reordered
+        }
+    }
+
     private suspend fun ensureLoadedAndPruned() {
         mutex.withLock {
             loadLocked()
             val today = clock.today()
             val current = itemsFlow.value
-            val pruned = pruneExpired(current, today)
+            val pruned = reindex(pruneExpired(current, today))
             if (pruned.size != current.size) {
                 store.write(GroceryStoreDto(items = pruned.map { it.toDto() }))
                 itemsFlow.value = pruned
@@ -92,10 +110,17 @@ class JsonGroceryRepository(
     private suspend fun loadLocked() {
         if (loaded) return
         val dto = store.read()
-        val decoded = dto.items
-            .map { it.toDomain() }
-            .sortedByDescending { it.createdAtMillis }
-        val pruned = pruneExpired(decoded, clock.today())
+        val hasExplicitOrder = dto.items.all { it.sortOrder != null }
+        val decoded = if (hasExplicitOrder) {
+            dto.items
+                .mapIndexed { idx, item -> item.toDomain(idx) }
+                .sortedBy { it.sortOrder }
+        } else {
+            dto.items
+                .sortedByDescending { it.createdAtMillis }
+                .mapIndexed { idx, item -> item.toDomain(idx) }
+        }
+        val pruned = reindex(pruneExpired(decoded, clock.today()))
         if (pruned.size != decoded.size) {
             store.write(GroceryStoreDto(items = pruned.map { it.toDto() }))
         }
@@ -108,13 +133,15 @@ class JsonGroceryRepository(
             loadLocked()
             val today = clock.today()
             val active = pruneExpired(itemsFlow.value, today)
-            val updated = pruneExpired(transform(active), today)
-                .sortedByDescending { it.createdAtMillis }
+            val updated = reindex(pruneExpired(transform(active), today))
             store.write(GroceryStoreDto(items = updated.map { it.toDto() }))
             itemsFlow.value = updated
         }
         widgetRefreshNotifier.refresh()
     }
+
+    private fun reindex(items: List<GroceryItem>): List<GroceryItem> =
+        items.mapIndexed { index, item -> item.copy(sortOrder = index) }
 
     private fun pruneExpired(items: List<GroceryItem>, today: LocalDate): List<GroceryItem> =
         items.filterNot { item ->

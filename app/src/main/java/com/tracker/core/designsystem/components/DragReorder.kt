@@ -1,5 +1,6 @@
 package com.tracker.core.designsystem.components
 
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
@@ -110,6 +111,25 @@ fun Modifier.dragHandleGesture(
             onVerticalDrag = { change, dragAmount ->
                 change.consume()
                 state.onDrag(dragAmount)
+            }
+        )
+    }
+}
+
+fun Modifier.longPressDragGesture(
+    itemKey: Any,
+    currentIndex: Int,
+    state: DragReorderState
+): Modifier = composed {
+    val latestIndex by rememberUpdatedState(currentIndex)
+    this.pointerInput(itemKey, state) {
+        detectDragGesturesAfterLongPress(
+            onDragStart = { state.startDrag(itemKey, latestIndex) },
+            onDragEnd = { state.finishDrag() },
+            onDragCancel = { state.finishDrag() },
+            onDrag = { change, dragAmount ->
+                change.consume()
+                state.onDrag(dragAmount.y)
             }
         )
     }
