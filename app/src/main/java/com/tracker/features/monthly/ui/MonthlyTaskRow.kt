@@ -57,9 +57,9 @@ fun MonthlyTaskRow(
             .background(rowBg)
             .longPressDragGesture(itemKey = task.id, currentIndex = index, state = dragState)
             .clickable(onClick = onEdit)
-            .padding(horizontal = TrackerSpacing.Md, vertical = 14.dp),
+            .padding(start = 10.dp, end = TrackerSpacing.Md, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         MinimalCheckbox(
             checked = task.isCompleted,

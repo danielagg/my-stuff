@@ -4,11 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -34,12 +37,16 @@ fun MinimalDialog(
 ) {
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
     ) {
         val shape = RoundedCornerShape(12.dp)
         val containerModifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = TrackerSpacing.Md)
+            .imePadding()
+            .padding(horizontal = TrackerSpacing.Md, vertical = TrackerSpacing.Md)
             .clip(shape)
             .background(TrackerColors.Surface)
             .border(1.dp, TrackerColors.Border, shape)
@@ -56,11 +63,15 @@ fun MinimalDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 BasicText(text = title, style = TrackerTypography.Title)
-                CloseIcon(
+                Box(
                     modifier = Modifier
-                        .clickable(onClick = onDismiss)
-                        .padding(4.dp)
-                )
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(onClick = onDismiss),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CloseIcon()
+                }
             }
             content()
         }

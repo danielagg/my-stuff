@@ -55,14 +55,14 @@ internal fun GroceryItemRow(
             .background(rowBg)
             .longPressDragGesture(itemKey = item.id, currentIndex = index, state = dragState)
             .clickable(onClick = onToggle)
-            .padding(vertical = 8.dp),
+            .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         MinimalCheckbox(
             checked = item.isChecked,
             onToggle = onToggle
         )
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(6.dp))
         BasicText(
             text = item.name,
             style = nameStyle,

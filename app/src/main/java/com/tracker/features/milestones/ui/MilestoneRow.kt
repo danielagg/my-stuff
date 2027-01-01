@@ -19,6 +19,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tracker.core.designsystem.components.DragReorderState
@@ -123,17 +125,21 @@ private fun StepIconButton(
     accent: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val shape = RoundedCornerShape(6.dp)
+    val haptic = LocalHapticFeedback.current
+    val shape = RoundedCornerShape(7.dp)
     val bg = if (accent) TrackerColors.PeachDark else TrackerColors.SurfaceElevated
     val border = if (accent) TrackerColors.Peach.copy(alpha = 0.45f) else TrackerColors.Border
 
     Box(
         modifier = Modifier
-            .size(28.dp)
+            .size(34.dp)
             .clip(shape)
             .background(bg)
             .border(1.dp, border, shape)
-            .clickable(onClick = onClick),
+            .clickable(onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onClick()
+            }),
         contentAlignment = Alignment.Center
     ) {
         content()

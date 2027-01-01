@@ -89,32 +89,42 @@ fun MonthlyScreen(
                 BasicText(text = monthName, style = TrackerTypography.ScreenTitle)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    BasicText(
-                        text = "‹",
-                        style = TrackerTypography.Title.copy(color = TrackerColors.TextSecondary),
+                    Box(
                         modifier = Modifier
-                            .clickable { viewModel.shiftYear(-1) }
-                            .padding(horizontal = 4.dp, vertical = 2.dp)
-                    )
+                            .size(32.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .clickable { viewModel.shiftYear(-1) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        BasicText(
+                            text = "‹",
+                            style = TrackerTypography.Title.copy(color = TrackerColors.TextSecondary)
+                        )
+                    }
                     BasicText(
                         text = uiState.selectedMonth.year.toString(),
                         style = TrackerTypography.BodyMuted
                     )
-                    BasicText(
-                        text = "›",
-                        style = TrackerTypography.Title.copy(color = TrackerColors.TextSecondary),
+                    Box(
                         modifier = Modifier
-                            .clickable { viewModel.shiftYear(1) }
-                            .padding(horizontal = 4.dp, vertical = 2.dp)
-                    )
+                            .size(32.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .clickable { viewModel.shiftYear(1) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        BasicText(
+                            text = "›",
+                            style = TrackerTypography.Title.copy(color = TrackerColors.TextSecondary)
+                        )
+                    }
                 }
             }
 
             Box(
                 modifier = Modifier
-                    .size(36.dp)
+                    .size(40.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(TrackerColors.Peach)
                     .clickable(onClick = viewModel::openAddDialog),

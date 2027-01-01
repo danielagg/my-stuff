@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,6 +15,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.tracker.core.designsystem.components.GhostButton
@@ -47,7 +50,13 @@ fun MilestoneDialog(
     var unitText by remember(editing) { mutableStateOf((initial as? MilestoneProgress.Count)?.unit.orEmpty()) }
     var percentText by remember(editing) { mutableStateOf((initial as? MilestoneProgress.Percent)?.value?.toString() ?: "0") }
 
-    val numeric = KeyboardOptions(keyboardType = KeyboardType.Number)
+    val textNext = KeyboardOptions(
+        capitalization = KeyboardCapitalization.Sentences,
+        imeAction = ImeAction.Next
+    )
+    val numericNext = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next)
+    val numericDone = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
+
     val parsedProgress: MilestoneProgress? = when (mode) {
         ProgressMode.Count -> {
             val cur = currentText.trim().toIntOrNull()
@@ -56,16 +65,32 @@ fun MilestoneDialog(
         }
         ProgressMode.Percent -> percentText.trim().toIntOrNull()?.takeIf { it in 0..100 }?.let(MilestoneProgress::Percent)
     }
+    val canSave = title.isNotBlank() && parsedProgress != null
+
+    fun submit() {
+        if (canSave) parsedProgress?.let { onSave(title, targetLabel, it) }
+    }
 
     MinimalDialog(
         title = if (editing == null) "New Milestone" else "Edit Milestone",
         onDismiss = onDismiss
     ) {
         LabeledField("TITLE") {
-            MinimalTextField(title, { title = it }, placeholder = "e.g. Read 24 books")
+            MinimalTextField(
+                value = title,
+                onValueChange = { title = it },
+                placeholder = "e.g. Read 12 books",
+                autoFocus = true,
+                keyboardOptions = textNext
+            )
         }
         LabeledField("TARGET NOTE (OPTIONAL)") {
-            MinimalTextField(targetLabel, { targetLabel = it }, placeholder = "e.g. By summer")
+            MinimalTextField(
+                value = targetLabel,
+                onValueChange = { targetLabel = it },
+                placeholder = "e.g. By summer",
+                keyboardOptions = textNext
+            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(TrackerSpacing.Sm)) {
             MinimalChip("Target Count", mode == ProgressMode.Count, { mode = ProgressMode.Count })
@@ -75,18 +100,30 @@ fun MilestoneDialog(
         if (mode == ProgressMode.Count) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(TrackerSpacing.Sm)) {
                 LabeledField("CURRENT", Modifier.weight(1f)) {
-                    MinimalTextField(currentText, { currentText = it.filter(Char::isDigit) }, "0", keyboardOptions = numeric)
+                    MinimalTextField(currentText, { currentText = it.filter(Char::isDigit) }, "0", keyboardOptions = numericNext)
                 }
                 LabeledField("TARGET", Modifier.weight(1f)) {
-                    MinimalTextField(targetText, { targetText = it.filter(Char::isDigit) }, "10", keyboardOptions = numeric)
+                    MinimalTextField(targetText, { targetText = it.filter(Char::isDigit) }, "10", keyboardOptions = numericNext)
                 }
             }
             LabeledField("UNIT (OPTIONAL)") {
-                MinimalTextField(unitText, { unitText = it }, placeholder = "e.g. books, km")
+                MinimalTextField(
+                    value = unitText,
+                    onValueChange = { unitText = it },
+                    placeholder = "e.g. books, km",
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { submit() })
+                )
             }
         } else {
             LabeledField("PROGRESS (0–100%)") {
-                MinimalTextField(percentText, { percentText = it.filter(Char::isDigit) }, "0", keyboardOptions = numeric)
+                MinimalTextField(
+                    value = percentText,
+                    onValueChange = { percentText = it.filter(Char::isDigit).take(3) },
+                    placeholder = "0",
+                    keyboardOptions = numericDone,
+                    keyboardActions = KeyboardActions(onDone = { submit() })
+                )
             }
         }
 
@@ -105,8 +142,8 @@ fun MilestoneDialog(
                 GhostButton(text = "Cancel", onClick = onDismiss)
                 PeachButton(
                     text = if (editing == null) "Add" else "Save",
-                    enabled = title.isNotBlank() && parsedProgress != null,
-                    onClick = { parsedProgress?.let { onSave(title, targetLabel, it) } }
+                    enabled = canSave,
+                    onClick = ::submit
                 )
             }
         }

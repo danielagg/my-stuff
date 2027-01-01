@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +34,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.tracker.core.designsystem.components.MinimalDialog
 import com.tracker.core.designsystem.components.MinimalDivider
@@ -55,6 +57,7 @@ fun GroceryStoreDialog(
 ) {
     var draft by remember { mutableStateOf("") }
     val canAdd = draft.isNotBlank()
+    val initiallyEmpty = remember { !uiState.hasItems }
 
     val localItems = remember { mutableStateListOf<GroceryItemUi>() }
     val listState = rememberLazyListState()
@@ -114,7 +117,12 @@ fun GroceryStoreDialog(
                 value = draft,
                 onValueChange = { draft = it },
                 placeholder = "Add grocery item...",
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                autoFocus = initiallyEmpty,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(onDone = { submitDraft() }),
                 modifier = Modifier
                     .weight(1f)
                     .onPreviewKeyEvent { event ->

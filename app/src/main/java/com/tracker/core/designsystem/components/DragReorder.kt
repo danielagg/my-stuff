@@ -13,7 +13,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.zIndex
 
 class DragReorderState(
@@ -103,9 +105,13 @@ fun Modifier.dragHandleGesture(
     state: DragReorderState
 ): Modifier = composed {
     val latestIndex by rememberUpdatedState(currentIndex)
+    val haptic = LocalHapticFeedback.current
     this.pointerInput(itemKey, state) {
         detectVerticalDragGestures(
-            onDragStart = { state.startDrag(itemKey, latestIndex) },
+            onDragStart = {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                state.startDrag(itemKey, latestIndex)
+            },
             onDragEnd = { state.finishDrag() },
             onDragCancel = { state.finishDrag() },
             onVerticalDrag = { change, dragAmount ->
@@ -122,9 +128,13 @@ fun Modifier.longPressDragGesture(
     state: DragReorderState
 ): Modifier = composed {
     val latestIndex by rememberUpdatedState(currentIndex)
+    val haptic = LocalHapticFeedback.current
     this.pointerInput(itemKey, state) {
         detectDragGesturesAfterLongPress(
-            onDragStart = { state.startDrag(itemKey, latestIndex) },
+            onDragStart = {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                state.startDrag(itemKey, latestIndex)
+            },
             onDragEnd = { state.finishDrag() },
             onDragCancel = { state.finishDrag() },
             onDrag = { change, dragAmount ->

@@ -50,14 +50,14 @@ fun DailyTaskRow(
             .fillMaxWidth()
             .background(rowBackground)
             .longPressDragGesture(itemKey = item.id, currentIndex = index, state = dragState)
-            .padding(horizontal = TrackerSpacing.Md, vertical = 14.dp),
+            .padding(start = 10.dp, end = TrackerSpacing.Md, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         MinimalCheckbox(
             checked = item.isCompleted,
             onToggle = onToggle
         )
-        Spacer(modifier = Modifier.width(TrackerSpacing.Md))
+        Spacer(modifier = Modifier.width(TrackerSpacing.Sm))
         BasicText(
             text = item.title,
             style = titleStyle,

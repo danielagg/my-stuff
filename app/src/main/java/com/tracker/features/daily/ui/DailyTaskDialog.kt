@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,6 +13,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.tracker.core.designsystem.components.GhostButton
 import com.tracker.core.designsystem.components.MinimalDialog
 import com.tracker.core.designsystem.components.MinimalTextField
@@ -29,6 +33,10 @@ fun DailyTaskDialog(
     val isEditing = editingTask != null
     val canSave = title.isNotBlank()
 
+    fun submit() {
+        if (canSave) onSave(title.trim())
+    }
+
     MinimalDialog(
         title = if (isEditing) "Edit daily task" else "New daily task",
         onDismiss = onDismiss
@@ -36,7 +44,13 @@ fun DailyTaskDialog(
         MinimalTextField(
             value = title,
             onValueChange = { title = it },
-            placeholder = "e.g. Read 20 pages"
+            placeholder = "e.g. Read 20 pages",
+            autoFocus = true,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Done
+            ),
+            keyboardActions = KeyboardActions(onDone = { submit() })
         )
 
         Row(
@@ -61,11 +75,7 @@ fun DailyTaskDialog(
             PeachButton(
                 text = if (isEditing) "Save" else "Add",
                 enabled = canSave,
-                onClick = {
-                    if (canSave) {
-                        onSave(title.trim())
-                    }
-                }
+                onClick = ::submit
             )
         }
     }

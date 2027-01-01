@@ -94,7 +94,7 @@ fun MilestonesScreen(
 
             Box(
                 modifier = Modifier
-                    .size(36.dp)
+                    .size(40.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(TrackerColors.Peach)
                     .clickable(onClick = viewModel::openAddDialog),

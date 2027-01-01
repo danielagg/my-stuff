@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,6 +16,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.tracker.core.designsystem.components.GhostButton
 import com.tracker.core.designsystem.components.MinimalCheckbox
@@ -69,6 +73,26 @@ fun MonthlyTaskDialog(
     val customDaysValid = !isExact || !isCustomDays || (customDaysText.toIntOrNull()?.let { it > 0 } == true)
     val canSave = title.isNotBlank() && dayValid && customDaysValid
 
+    fun submit() {
+        if (!canSave) return
+        val deadline = if (isExact && parsedDay != null) {
+            Deadline.Exact(month.atDay(parsedDay.coerceIn(1, maxDay)))
+        } else {
+            Deadline.Vague
+        }
+        if (existingTask != null) {
+            onSaveEdit(
+                existingTask.copy(
+                    title = title.trim(),
+                    deadline = deadline,
+                    reminderPolicy = reminderPolicy
+                )
+            )
+        } else {
+            onSaveNew(title.trim(), deadline, repeatsMonthly, reminderPolicy)
+        }
+    }
+
     MinimalDialog(
         title = if (isEditing) "Edit Task" else "New Monthly Task",
         onDismiss = onDismiss
@@ -76,7 +100,13 @@ fun MonthlyTaskDialog(
         MinimalTextField(
             value = title,
             onValueChange = { title = it },
-            placeholder = "Task title"
+            placeholder = "Task title",
+            autoFocus = true,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Done
+            ),
+            keyboardActions = KeyboardActions(onDone = { submit() })
         )
 
         MonthlyDeadlinePicker(
@@ -153,24 +183,7 @@ fun MonthlyTaskDialog(
             PeachButton(
                 text = if (isEditing) "Save" else "Add",
                 enabled = canSave,
-                onClick = {
-                    val deadline = if (isExact && parsedDay != null) {
-                        Deadline.Exact(month.atDay(parsedDay.coerceIn(1, maxDay)))
-                    } else {
-                        Deadline.Vague
-                    }
-                    if (existingTask != null) {
-                        onSaveEdit(
-                            existingTask.copy(
-                                title = title.trim(),
-                                deadline = deadline,
-                                reminderPolicy = reminderPolicy
-                            )
-                        )
-                    } else {
-                        onSaveNew(title.trim(), deadline, repeatsMonthly, reminderPolicy)
-                    }
-                },
+                onClick = ::submit,
                 modifier = Modifier.weight(1f)
             )
         }

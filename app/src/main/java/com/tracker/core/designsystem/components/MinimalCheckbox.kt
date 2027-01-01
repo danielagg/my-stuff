@@ -18,6 +18,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tracker.core.designsystem.theme.TrackerColors
@@ -27,8 +29,10 @@ fun MinimalCheckbox(
     checked: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
-    size: Dp = 22.dp
+    size: Dp = 22.dp,
+    touchTargetSize: Dp = 36.dp
 ) {
+    val haptic = LocalHapticFeedback.current
     val fillColor by animateColorAsState(
         targetValue = if (checked) TrackerColors.Peach else Color.Transparent,
         label = "checkbox_fill"
@@ -41,36 +45,45 @@ fun MinimalCheckbox(
 
     Box(
         modifier = modifier
-            .size(size)
-            .clip(shape)
-            .background(fillColor)
-            .border(1.5.dp, borderColor, shape)
+            .size(touchTargetSize.coerceAtLeast(size))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = onToggle
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onToggle()
+                }
             ),
         contentAlignment = Alignment.Center
     ) {
-        if (checked) {
-            Canvas(modifier = Modifier.size(size * 0.56f)) {
-                val stroke = 2.dp.toPx()
-                val w = this.size.width
-                val h = this.size.height
-                drawLine(
-                    color = TrackerColors.OnPeach,
-                    start = Offset(w * 0.12f, h * 0.52f),
-                    end = Offset(w * 0.42f, h * 0.82f),
-                    strokeWidth = stroke,
-                    cap = StrokeCap.Round
-                )
-                drawLine(
-                    color = TrackerColors.OnPeach,
-                    start = Offset(w * 0.42f, h * 0.82f),
-                    end = Offset(w * 0.88f, h * 0.22f),
-                    strokeWidth = stroke,
-                    cap = StrokeCap.Round
-                )
+        Box(
+            modifier = Modifier
+                .size(size)
+                .clip(shape)
+                .background(fillColor)
+                .border(1.5.dp, borderColor, shape),
+            contentAlignment = Alignment.Center
+        ) {
+            if (checked) {
+                Canvas(modifier = Modifier.size(size * 0.56f)) {
+                    val stroke = 2.dp.toPx()
+                    val w = this.size.width
+                    val h = this.size.height
+                    drawLine(
+                        color = TrackerColors.OnPeach,
+                        start = Offset(w * 0.12f, h * 0.52f),
+                        end = Offset(w * 0.42f, h * 0.82f),
+                        strokeWidth = stroke,
+                        cap = StrokeCap.Round
+                    )
+                    drawLine(
+                        color = TrackerColors.OnPeach,
+                        start = Offset(w * 0.42f, h * 0.82f),
+                        end = Offset(w * 0.88f, h * 0.22f),
+                        strokeWidth = stroke,
+                        cap = StrokeCap.Round
+                    )
+                }
             }
         }
     }

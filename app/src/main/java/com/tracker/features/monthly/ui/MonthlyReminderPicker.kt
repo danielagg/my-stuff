@@ -10,6 +10,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.tracker.core.designsystem.components.GhostButton
 import com.tracker.core.designsystem.components.MinimalChip
@@ -64,12 +65,23 @@ internal fun MonthlyDeadlinePicker(
             MinimalChip(text = "Exact date", selected = isExact, onClick = onSelectExact)
         }
         if (isExact) {
+            val parsed = dayText.toIntOrNull()
+            val invalid = dayText.isNotEmpty() && (parsed == null || parsed !in 1..maxDay)
             MinimalTextField(
                 value = dayText,
                 onValueChange = { onDayTextChange(it.filter { ch -> ch.isDigit() }.take(2)) },
                 placeholder = "Day of month (1–$maxDay)",
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Done
+                )
             )
+            if (invalid) {
+                BasicText(
+                    text = "Enter a day between 1 and $maxDay",
+                    style = TrackerTypography.Caption.copy(color = TrackerColors.Danger)
+                )
+            }
         }
     }
 }
@@ -148,7 +160,10 @@ internal fun MonthlyReminderPicker(
                         }
                     },
                     placeholder = "Days before due date",
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done
+                    )
                 )
             }
         } else {
