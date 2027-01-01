@@ -38,6 +38,7 @@ fun TrackerWidgetContent(snapshot: WidgetSnapshot) {
         GlanceModifier.fillMaxWidth()
     }
 
+    // Strictly <= 7 direct children (Glance Column enforces max 10 children)
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
@@ -79,12 +80,16 @@ fun TrackerWidgetContent(snapshot: WidgetSnapshot) {
 
 @Composable
 private fun WidgetDivider() {
-    Spacer(modifier = GlanceModifier.height(10.dp))
     Box(
         modifier = GlanceModifier
             .fillMaxWidth()
-            .height(1.dp)
-            .background(WidgetColors.Divider)
-    ) {}
-    Spacer(modifier = GlanceModifier.height(10.dp))
+            .padding(vertical = 10.dp)
+    ) {
+        Box(
+            modifier = GlanceModifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(WidgetColors.Divider)
+        ) {}
+    }
 }

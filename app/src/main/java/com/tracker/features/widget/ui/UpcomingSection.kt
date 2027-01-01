@@ -15,7 +15,6 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxWidth
-import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
@@ -28,31 +27,30 @@ import com.tracker.features.widget.domain.WidgetUpcomingItem
 
 @Composable
 fun UpcomingSection(items: List<WidgetUpcomingItem>) {
+    // Header + up to 5 rows = max 6 direct children (<= 10 Glance Column limit)
     Column(modifier = GlanceModifier.fillMaxWidth()) {
         Text(
             text = "NEXT",
+            modifier = GlanceModifier.padding(bottom = 4.dp),
             style = TextStyle(
                 color = WidgetColors.TextSecondary,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Medium
             )
         )
-        Spacer(modifier = GlanceModifier.height(6.dp))
 
         if (items.isEmpty()) {
             Text(
                 text = "All clear",
+                modifier = GlanceModifier.padding(top = 2.dp),
                 style = TextStyle(
                     color = WidgetColors.TextMuted,
                     fontSize = 12.sp
                 )
             )
         } else {
-            items.forEachIndexed { index, item ->
+            items.forEach { item ->
                 UpcomingTaskRow(item = item)
-                if (index < items.lastIndex) {
-                    Spacer(modifier = GlanceModifier.height(5.dp))
-                }
             }
         }
     }
@@ -68,21 +66,21 @@ private fun UpcomingTaskRow(item: WidgetUpcomingItem) {
         modifier = GlanceModifier
             .fillMaxWidth()
             .clickable(toggleAction)
-            .padding(vertical = 2.dp),
+            .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = GlanceModifier
-                .size(16.dp)
-                .cornerRadius(3.dp)
+                .size(18.dp)
+                .cornerRadius(4.dp)
                 .background(if (item.isOverdue) WidgetColors.Peach else WidgetColors.Border)
                 .padding(1.dp),
             contentAlignment = Alignment.Center
         ) {
             Box(
                 modifier = GlanceModifier
-                    .size(14.dp)
-                    .cornerRadius(2.dp)
+                    .size(16.dp)
+                    .cornerRadius(3.dp)
                     .background(WidgetColors.Background)
             ) {}
         }
