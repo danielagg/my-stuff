@@ -142,7 +142,7 @@ app/src/main/java/com/tracker/
 
 ---
 
-## Local Build & Install
+## Local Build & Release
 
 Requires JDK 17/21 and Android SDK (API 35) — 100% local, no cloud build services:
 
@@ -150,10 +150,17 @@ Requires JDK 17/21 and Android SDK (API 35) — 100% local, no cloud build servi
 # Run all unit tests
 ./gradlew testDebugUnitTest
 
-# Build debug APK
-./gradlew assembleDebug
+# Build signed release APK (for direct phone install)
+./gradlew assembleRelease
+
+# Build signed Android App Bundle (.aab for Google Play Console)
+./gradlew bundleRelease
 
 # Install onto a connected Android device via USB debugging
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/release/app-release.apk
 ```
+
+- **Application ID:** `com.danielagg.mystuff`
+- **Release Signing:** Configure `keystore.properties` (see `keystore.properties.example`; both `keystore/` and `keystore.properties` are gitignored).
+- **Privacy Policy:** Hosted via GitHub Pages from `docs/privacy-policy.html` (`https://danielagg.github.io/my-stuff/privacy-policy.html`).
 

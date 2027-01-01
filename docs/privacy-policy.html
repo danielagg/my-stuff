@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — My Stuff</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #101010;
+      --border: #262626;
+      --text: #F5F2EE;
+      --muted: #8E8882;
+      --peach: #FFB088;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 48px 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .brand {
+      font-size: 28px;
+      font-weight: 300;
+      letter-spacing: -0.04em;
+      margin: 0 0 8px;
+    }
+    .brand span { color: var(--peach); font-weight: 600; }
+    .rule {
+      width: 28px;
+      height: 2px;
+      background: var(--peach);
+      margin-bottom: 32px;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin: 0 0 8px;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 28px;
+    }
+    h2 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--peach);
+      margin: 28px 0 8px;
+    }
+    p, li {
+      color: var(--text);
+      font-size: 15px;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin: 20px 0;
+    }
+    a { color: var(--peach); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: var(--peach);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="brand">my stuff<span>.</span></p>
+    <div class="rule"></div>
+
+    <h1>Privacy Policy</h1>
+    <p class="meta">App: My Stuff (<code>com.danielagg.mystuff</code>) · Effective: January 1, 2027</p>
+
+    <div class="card">
+      <strong>Short version:</strong> My Stuff is 100% offline, free, and collects zero data. Everything stays on your device.
+    </div>
+
+    <h2>1. Data Collection</h2>
+    <p>
+      My Stuff does <strong>not</strong> collect, transmit, store remotely, sell, or share any personal data,
+      usage analytics, crash logs, advertising identifiers, or telemetry of any kind.
+    </p>
+
+    <h2>2. 100% Offline by Design</h2>
+    <p>
+      My Stuff does not declare the Android <code>INTERNET</code> permission. The app has no backend server,
+      no user accounts, no cloud sync, no ads, and no third-party tracking SDKs.
+    </p>
+
+    <h2>3. Local Storage</h2>
+    <p>
+      Your tasks, groceries, and milestones are saved locally as JSON files inside your device's private app storage.
+      Uninstalling the app or clearing its app data permanently deletes all stored entries from your device.
+    </p>
+
+    <h2>4. Permissions Used</h2>
+    <ul>
+      <li><code>POST_NOTIFICATIONS</code> — optional, used solely to show local reminders you configure for your tasks.</li>
+      <li><code>RECEIVE_BOOT_COMPLETED</code> — used solely to reschedule your existing local reminders after your phone restarts.</li>
+    </ul>
+
+    <h2>5. Changes &amp; Contact</h2>
+    <p>
+      If this policy ever changes, the updated version will be published on this page.
+      For questions or support, please open an issue on
+      <a href="https://github.com/danielagg/my-stuff">github.com/danielagg/my-stuff</a>.
+    </p>
+  </main>
+</body>
+</html>

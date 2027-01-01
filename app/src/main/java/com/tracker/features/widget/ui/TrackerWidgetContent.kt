@@ -30,7 +30,7 @@ import com.tracker.features.widget.domain.WidgetSnapshot
 fun TrackerWidgetContent(snapshot: WidgetSnapshot) {
     val context = LocalContext.current
     val openAppAction = actionStartActivity(
-        ComponentName(context.packageName, "${context.packageName}.app.MainActivity")
+        ComponentName(context.packageName, "com.tracker.app.MainActivity")
     )
 
     // Strictly <= 8 direct children (Glance Column enforces max 10 children)
