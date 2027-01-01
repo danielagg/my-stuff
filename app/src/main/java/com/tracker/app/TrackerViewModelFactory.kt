@@ -3,6 +3,7 @@ package com.tracker.app
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.tracker.features.daily.ui.DailyViewModel
+import com.tracker.features.groceries.ui.GroceriesViewModel
 import com.tracker.features.milestones.ui.MilestonesViewModel
 import com.tracker.features.monthly.ui.MonthlyViewModel
 
@@ -14,6 +15,9 @@ class TrackerViewModelFactory(
     override fun <T : ViewModel> create(modelClass: Class<T>): T = when {
         modelClass.isAssignableFrom(DailyViewModel::class.java) ->
             DailyViewModel(app.dailyRepository, app.clock) as T
+
+        modelClass.isAssignableFrom(GroceriesViewModel::class.java) ->
+            GroceriesViewModel(app.groceryRepository, app.clock) as T
 
         modelClass.isAssignableFrom(MonthlyViewModel::class.java) ->
             MonthlyViewModel(app.monthlyRepository, app.clock) as T

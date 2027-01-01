@@ -1,6 +1,7 @@
 package com.tracker.features.widget
 
 import com.tracker.features.daily.domain.DailyTask
+import com.tracker.features.groceries.domain.GroceryItem
 import com.tracker.features.milestones.domain.Milestone
 import com.tracker.features.milestones.domain.MilestoneProgress
 import com.tracker.features.monthly.domain.Deadline
@@ -126,5 +127,28 @@ class WidgetSnapshotBuilderTest {
         assertEquals(0.65f, snapshot.milestones[0].fraction, 0.0001f)
         assertEquals("3 / 10", snapshot.milestones[1].label)
         assertEquals(0.3f, snapshot.milestones[1].fraction, 0.0001f)
+    }
+
+    @Test
+    fun grocerySummaryCountsActiveItemsAndIgnoresPreviousDayCheckedItems() {
+        val emptySnapshot = WidgetSnapshotBuilder.build(today, emptyList(), emptyList(), emptyList())
+        assertEquals(null, emptySnapshot.grocerySummary)
+
+        val groceries = listOf(
+            GroceryItem(id = "g1", name = "Milk", checkedOnDate = null, createdAtMillis = 3),
+            GroceryItem(id = "g2", name = "Eggs", checkedOnDate = today, createdAtMillis = 2),
+            GroceryItem(id = "g3", name = "Old Bread", checkedOnDate = today.minusDays(1), createdAtMillis = 1)
+        )
+
+        val snapshot = WidgetSnapshotBuilder.build(
+            today = today,
+            dailyTasks = emptyList(),
+            monthlyTasks = emptyList(),
+            milestones = emptyList(),
+            groceryItems = groceries
+        )
+
+        assertEquals(2, snapshot.grocerySummary?.totalCount)
+        assertEquals(1, snapshot.grocerySummary?.remainingCount)
     }
 }

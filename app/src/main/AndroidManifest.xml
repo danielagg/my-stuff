@@ -23,6 +23,15 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".features.groceries.ui.GroceryPopupActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Tracker.Popup"
+            android:windowSoftInputMode="adjustResize" />
+
         <receiver
             android:name=".core.notifications.ReminderReceiver"
             android:exported="false" />

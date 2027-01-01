@@ -38,13 +38,15 @@ class TrackerWidget : GlanceAppWidget() {
         return combine(
             dependencies.dailyRepository.observeTasks(),
             dependencies.monthlyRepository.observeAllTasks(),
-            dependencies.milestoneRepository.observeMilestones()
-        ) { dailyTasks, monthlyTasks, milestones ->
+            dependencies.milestoneRepository.observeMilestones(),
+            dependencies.groceryRepository.observeItems()
+        ) { dailyTasks, monthlyTasks, milestones, groceryItems ->
             WidgetSnapshotBuilder.build(
                 today = dependencies.clock.today(),
                 dailyTasks = dailyTasks,
                 monthlyTasks = monthlyTasks,
-                milestones = milestones
+                milestones = milestones,
+                groceryItems = groceryItems
             )
         }
     }
@@ -55,7 +57,8 @@ class TrackerWidget : GlanceAppWidget() {
             today = dependencies.clock.today(),
             dailyTasks = dependencies.dailyRepository.getTasks(),
             monthlyTasks = dependencies.monthlyRepository.getAllTasks(),
-            milestones = dependencies.milestoneRepository.getMilestones()
+            milestones = dependencies.milestoneRepository.getMilestones(),
+            groceryItems = dependencies.groceryRepository.getItems()
         )
     }
 
@@ -63,6 +66,7 @@ class TrackerWidget : GlanceAppWidget() {
         today = LocalDate.now(),
         upcomingTasks = emptyList(),
         dailyTasks = emptyList(),
-        milestones = emptyList()
+        milestones = emptyList(),
+        grocerySummary = null
     )
 }

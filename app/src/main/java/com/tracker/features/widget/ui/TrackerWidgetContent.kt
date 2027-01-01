@@ -69,6 +69,10 @@ fun TrackerWidgetContent(snapshot: WidgetSnapshot) {
             )
         }
 
+        snapshot.grocerySummary?.let { groceries ->
+            GroceriesBannerSection(summary = groceries)
+        }
+
         WidgetDivider()
         UpcomingSection(items = snapshot.upcomingTasks)
         WidgetDivider()

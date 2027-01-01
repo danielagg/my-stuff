@@ -2,6 +2,7 @@ package com.tracker.features.widget.domain
 
 import com.tracker.core.time.MondayWeekCalendar
 import com.tracker.features.daily.domain.DailyTask
+import com.tracker.features.groceries.domain.GroceryItem
 import com.tracker.features.milestones.domain.Milestone
 import com.tracker.features.monthly.domain.Deadline
 import com.tracker.features.monthly.domain.MonthlyTask
@@ -17,6 +18,7 @@ object WidgetSnapshotBuilder {
         dailyTasks: List<DailyTask>,
         monthlyTasks: List<MonthlyTask>,
         milestones: List<Milestone>,
+        groceryItems: List<GroceryItem> = emptyList(),
         maxUpcoming: Int = 5,
         maxDaily: Int = 8,
         maxMilestones: Int = 4
@@ -25,8 +27,19 @@ object WidgetSnapshotBuilder {
             today = today,
             upcomingTasks = selectUpcomingTasks(today, monthlyTasks, maxUpcoming),
             dailyTasks = selectDailyTasks(today, dailyTasks, maxDaily),
-            milestones = selectMilestones(milestones, maxMilestones)
+            milestones = selectMilestones(milestones, maxMilestones),
+            grocerySummary = buildGrocerySummary(today, groceryItems)
         )
+    }
+
+    private fun buildGrocerySummary(
+        today: LocalDate,
+        groceryItems: List<GroceryItem>
+    ): WidgetGrocerySummary? {
+        val active = groceryItems.filter { it.isActiveOn(today) }
+        if (active.isEmpty()) return null
+        val remaining = active.count { !it.isCheckedOn(today) }
+        return WidgetGrocerySummary(totalCount = active.size, remainingCount = remaining)
     }
 
     private fun selectUpcomingTasks(

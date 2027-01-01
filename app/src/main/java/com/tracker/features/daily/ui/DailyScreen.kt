@@ -27,24 +27,33 @@ import com.tracker.core.designsystem.components.draggableItemContainer
 import com.tracker.core.designsystem.components.rememberDragReorderState
 import com.tracker.core.designsystem.theme.TrackerColors
 import com.tracker.core.designsystem.theme.TrackerSpacing
+import com.tracker.features.groceries.ui.GroceriesViewModel
+import com.tracker.features.groceries.ui.GroceryBannerCard
+import com.tracker.features.groceries.ui.GroceryStoreDialog
 
 @Composable
 fun DailyScreen(
     viewModel: DailyViewModel,
+    groceriesViewModel: GroceriesViewModel,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val groceriesState by groceriesViewModel.uiState.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    DisposableEffect(lifecycleOwner, viewModel) {
+    DisposableEffect(lifecycleOwner, viewModel, groceriesViewModel) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshDate()
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshDate()
+                groceriesViewModel.refreshDate()
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     var showAddDialog by remember { mutableStateOf(false) }
+    var showGroceryDialog by remember { mutableStateOf(false) }
     var editingTask by remember { mutableStateOf<DailyTaskItemUi?>(null) }
     val localTasks = remember { mutableStateListOf<DailyTaskItemUi>() }
     val listState = rememberLazyListState()
@@ -67,6 +76,12 @@ fun DailyScreen(
 
     Column(modifier = modifier.fillMaxSize().background(TrackerColors.Background)) {
         DailyHeader(uiState = uiState, onAddClick = { showAddDialog = true })
+        MinimalDivider()
+
+        GroceryBannerCard(
+            uiState = groceriesState,
+            onOpenStoreClick = { showGroceryDialog = true }
+        )
         MinimalDivider()
 
         if (localTasks.isEmpty()) {
@@ -110,6 +125,17 @@ fun DailyScreen(
             onDismiss = { editingTask = null },
             onSave = { viewModel.updateTitle(task.id, it); editingTask = null },
             onDelete = { viewModel.deleteTask(task.id); editingTask = null }
+        )
+    }
+
+    if (showGroceryDialog) {
+        GroceryStoreDialog(
+            uiState = groceriesState,
+            onAddItem = groceriesViewModel::addItem,
+            onToggleItem = groceriesViewModel::toggleItem,
+            onDeleteItem = groceriesViewModel::deleteItem,
+            onClearChecked = groceriesViewModel::clearChecked,
+            onDismiss = { showGroceryDialog = false }
         )
     }
 }

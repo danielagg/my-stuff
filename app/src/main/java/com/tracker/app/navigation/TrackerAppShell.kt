@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import com.tracker.core.designsystem.theme.TrackerColors
 import com.tracker.features.daily.ui.DailyScreen
 import com.tracker.features.daily.ui.DailyViewModel
+import com.tracker.features.groceries.ui.GroceriesViewModel
 import com.tracker.features.milestones.ui.MilestonesScreen
 import com.tracker.features.milestones.ui.MilestonesViewModel
 import com.tracker.features.monthly.ui.MonthlyScreen
@@ -23,6 +24,7 @@ import com.tracker.features.monthly.ui.MonthlyViewModel
 @Composable
 fun TrackerAppShell(
     dailyViewModel: DailyViewModel,
+    groceriesViewModel: GroceriesViewModel,
     monthlyViewModel: MonthlyViewModel,
     milestonesViewModel: MilestonesViewModel,
     modifier: Modifier = Modifier
@@ -41,7 +43,10 @@ fun TrackerAppShell(
                 .fillMaxWidth()
         ) {
             when (selectedTab) {
-                TrackerTab.DAILY -> DailyScreen(viewModel = dailyViewModel)
+                TrackerTab.DAILY -> DailyScreen(
+                    viewModel = dailyViewModel,
+                    groceriesViewModel = groceriesViewModel
+                )
                 TrackerTab.MONTHS -> MonthlyScreen(viewModel = monthlyViewModel)
                 TrackerTab.MILESTONES -> MilestonesScreen(viewModel = milestonesViewModel)
             }

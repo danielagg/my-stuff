@@ -22,6 +22,7 @@ import androidx.core.content.ContextCompat
 import com.tracker.app.navigation.TrackerAppShell
 import com.tracker.app.splash.SplashOverlay
 import com.tracker.features.daily.ui.DailyViewModel
+import com.tracker.features.groceries.ui.GroceriesViewModel
 import com.tracker.features.milestones.ui.MilestonesViewModel
 import com.tracker.features.monthly.ui.MonthlyViewModel
 
@@ -32,6 +33,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private val dailyViewModel: DailyViewModel by viewModels { viewModelFactory }
+    private val groceriesViewModel: GroceriesViewModel by viewModels { viewModelFactory }
     private val monthlyViewModel: MonthlyViewModel by viewModels { viewModelFactory }
     private val milestonesViewModel: MilestonesViewModel by viewModels { viewModelFactory }
 
@@ -54,6 +56,7 @@ class MainActivity : ComponentActivity() {
             Box(modifier = Modifier.fillMaxSize()) {
                 TrackerAppShell(
                     dailyViewModel = dailyViewModel,
+                    groceriesViewModel = groceriesViewModel,
                     monthlyViewModel = monthlyViewModel,
                     milestonesViewModel = milestonesViewModel
                 )

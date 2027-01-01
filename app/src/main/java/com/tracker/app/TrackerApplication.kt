@@ -12,6 +12,10 @@ import com.tracker.core.time.SystemClock
 import com.tracker.features.daily.data.DailyStoreDto
 import com.tracker.features.daily.data.JsonDailyRepository
 import com.tracker.features.daily.domain.DailyRepository
+import com.tracker.features.groceries.data.GroceryStoreDto
+import com.tracker.features.groceries.data.JsonGroceryRepository
+import com.tracker.features.groceries.domain.GroceryDependenciesProvider
+import com.tracker.features.groceries.domain.GroceryRepository
 import com.tracker.features.milestones.data.JsonMilestoneRepository
 import com.tracker.features.milestones.data.MilestoneStoreDto
 import com.tracker.features.milestones.domain.MilestoneRepository
@@ -30,6 +34,7 @@ import java.io.File
 class TrackerApplication :
     Application(),
     WidgetDependenciesProvider,
+    GroceryDependenciesProvider,
     ReminderSyncEntryPoint {
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -74,6 +79,18 @@ class TrackerApplication :
                 serializer = MilestoneStoreDto.serializer(),
                 defaultValue = ::MilestoneStoreDto
             ),
+            widgetRefreshNotifier = widgetRefreshNotifier
+        )
+    }
+
+    override val groceryRepository: GroceryRepository by lazy {
+        JsonGroceryRepository(
+            store = JsonFileStore(
+                file = File(filesDir, "groceries.json"),
+                serializer = GroceryStoreDto.serializer(),
+                defaultValue = ::GroceryStoreDto
+            ),
+            clock = clock,
             widgetRefreshNotifier = widgetRefreshNotifier
         )
     }

@@ -19,6 +19,7 @@ A dead-simple, 100% local, offline-first Android personal tracker — no cloud, 
 ## Features & App Structure (3 Tabs)
 
 ### Tab 1: Daily
+- **Groceries (Pinned at Top):** Special daily shopping list pinned above regular daily tasks (in both the app and the widget) without cluttering either screen with individual entries. Tap **"I'm at the store"** to open the shopping checklist popup (even directly over your home screen from the widget) and check off items manually.
 - Simple recurring daily checklist (e.g., *"Change cat water"*, *"Weigh yourself"*).
 - Resets automatically each day.
 - Add, edit, reorder, and delete daily items.
@@ -105,6 +106,11 @@ app/src/main/java/com/tracker/
 │   │   ├── domain/           # DailyTask, daily reset policy, DailyRepository
 │   │   ├── data/             # JsonDailyRepository
 │   │   └── ui/               # DailyScreen, DailyViewModel, DailyTaskRow, AddDailySheet
+│   │
+│   ├── groceries/
+│   │   ├── domain/           # GroceryItem, GroceryRepository, GroceryDependenciesProvider
+│   │   ├── data/             # JsonGroceryRepository (newest-first, auto-prunes prior-day bought items)
+│   │   └── ui/               # GroceryBannerCard, GroceryStoreDialog, GroceryPopupActivity, ViewModel
 │   │
 │   ├── monthly/
 │   │   ├── domain/           # MonthlyTask, Deadline, Recurrence, ReminderPolicy, MonthlyRepository
