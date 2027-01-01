@@ -1,0 +1,116 @@
+package com.tracker2027.features.monthly.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.tracker2027.core.designsystem.components.DragReorderState
+import com.tracker2027.core.designsystem.components.MinimalCheckbox
+import com.tracker2027.core.designsystem.components.dragHandleGesture
+import com.tracker2027.core.designsystem.icons.DragHandleIcon
+import com.tracker2027.core.designsystem.theme.TrackerColors
+import com.tracker2027.core.designsystem.theme.TrackerSpacing
+import com.tracker2027.core.designsystem.theme.TrackerTypography
+import com.tracker2027.core.time.MondayWeekCalendar
+import com.tracker2027.features.monthly.domain.Deadline
+import com.tracker2027.features.monthly.domain.MonthlyTask
+import com.tracker2027.features.monthly.domain.RecurrenceRule
+import com.tracker2027.features.monthly.domain.ReminderPolicy
+
+@Composable
+fun MonthlyTaskRow(
+    task: MonthlyTask,
+    index: Int,
+    dragState: DragReorderState,
+    onToggle: () -> Unit,
+    onEdit: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val metadata = buildTaskMetadata(task)
+    val titleStyle = if (task.isCompleted) {
+        TrackerTypography.Body.copy(
+            color = TrackerColors.TextMuted,
+            textDecoration = TextDecoration.LineThrough
+        )
+    } else {
+        TrackerTypography.Body
+    }
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(TrackerColors.Background)
+            .clickable(onClick = onEdit)
+            .padding(horizontal = TrackerSpacing.Md, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        MinimalCheckbox(
+            checked = task.isCompleted,
+            onToggle = onToggle
+        )
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            BasicText(
+                text = task.title,
+                style = titleStyle,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (metadata.isNotEmpty()) {
+                BasicText(
+                    text = metadata,
+                    style = TrackerTypography.Caption.copy(
+                        color = if (task.isCompleted) TrackerColors.TextMuted else TrackerColors.TextSecondary
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+
+        DragHandleIcon(
+            modifier = Modifier
+                .dragHandleGesture(
+                    itemKey = task.id,
+                    currentIndex = index,
+                    state = dragState
+                )
+                .padding(6.dp)
+        )
+    }
+}
+
+private fun buildTaskMetadata(task: MonthlyTask): String {
+    val parts = mutableListOf<String>()
+
+    when (val deadline = task.deadline) {
+        is Deadline.Exact -> parts.add(MondayWeekCalendar.formatShortDate(deadline.date))
+        Deadline.Vague -> Unit
+    }
+
+    if (task.recurrence is RecurrenceRule.Monthly) {
+        parts.add("Monthly")
+    }
+
+    when (val policy = task.reminderPolicy) {
+        is ReminderPolicy.DaysBefore -> parts.add("${policy.days}d before")
+        ReminderPolicy.EveryMonday -> parts.add("Mondays")
+        ReminderPolicy.Off -> Unit
+    }
+
+    return parts.joinToString(" · ")
+}
