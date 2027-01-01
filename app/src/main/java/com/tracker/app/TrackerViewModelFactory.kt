@@ -6,6 +6,7 @@ import com.tracker.features.daily.ui.DailyViewModel
 import com.tracker.features.groceries.ui.GroceriesViewModel
 import com.tracker.features.milestones.ui.MilestonesViewModel
 import com.tracker.features.monthly.ui.MonthlyViewModel
+import com.tracker.features.settings.ui.SettingsViewModel
 
 class TrackerViewModelFactory(
     private val app: TrackerApplication
@@ -24,6 +25,9 @@ class TrackerViewModelFactory(
 
         modelClass.isAssignableFrom(MilestonesViewModel::class.java) ->
             MilestonesViewModel(app.milestoneRepository) as T
+
+        modelClass.isAssignableFrom(SettingsViewModel::class.java) ->
+            SettingsViewModel(app.settingsRepository) as T
 
         else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }

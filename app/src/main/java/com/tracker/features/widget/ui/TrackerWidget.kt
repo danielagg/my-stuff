@@ -8,6 +8,7 @@ import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
+import com.tracker.features.settings.domain.AppSettings
 import com.tracker.features.widget.domain.WidgetDependenciesProvider
 import com.tracker.features.widget.domain.WidgetSnapshot
 import com.tracker.features.widget.domain.WidgetSnapshotBuilder
@@ -39,14 +40,16 @@ class TrackerWidget : GlanceAppWidget() {
             dependencies.dailyRepository.observeTasks(),
             dependencies.monthlyRepository.observeAllTasks(),
             dependencies.milestoneRepository.observeMilestones(),
-            dependencies.groceryRepository.observeItems()
-        ) { dailyTasks, monthlyTasks, milestones, groceryItems ->
+            dependencies.groceryRepository.observeItems(),
+            dependencies.settingsRepository.observeSettings()
+        ) { dailyTasks, monthlyTasks, milestones, groceryItems, settings ->
             WidgetSnapshotBuilder.build(
                 today = dependencies.clock.today(),
                 dailyTasks = dailyTasks,
                 monthlyTasks = monthlyTasks,
                 milestones = milestones,
-                groceryItems = groceryItems
+                groceryItems = groceryItems,
+                settings = settings
             )
         }
     }
@@ -58,7 +61,8 @@ class TrackerWidget : GlanceAppWidget() {
             dailyTasks = dependencies.dailyRepository.getTasks(),
             monthlyTasks = dependencies.monthlyRepository.getAllTasks(),
             milestones = dependencies.milestoneRepository.getMilestones(),
-            groceryItems = dependencies.groceryRepository.getItems()
+            groceryItems = dependencies.groceryRepository.getItems(),
+            settings = dependencies.settingsRepository.getSettings()
         )
     }
 
@@ -67,6 +71,7 @@ class TrackerWidget : GlanceAppWidget() {
         upcomingTasks = emptyList(),
         dailyTasks = emptyList(),
         milestones = emptyList(),
-        grocerySummary = null
+        grocerySummary = null,
+        settings = AppSettings()
     )
 }

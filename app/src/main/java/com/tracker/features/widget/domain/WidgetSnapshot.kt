@@ -1,5 +1,6 @@
 package com.tracker.features.widget.domain
 
+import com.tracker.features.settings.domain.AppSettings
 import java.time.LocalDate
 
 data class WidgetGrocerySummary(
@@ -32,5 +33,6 @@ data class WidgetSnapshot(
     val upcomingTasks: List<WidgetUpcomingItem>,
     val dailyTasks: List<WidgetDailyItem>,
     val milestones: List<WidgetMilestoneItem>,
-    val grocerySummary: WidgetGrocerySummary? = null
+    val grocerySummary: WidgetGrocerySummary? = null,
+    val settings: AppSettings = AppSettings()
 )

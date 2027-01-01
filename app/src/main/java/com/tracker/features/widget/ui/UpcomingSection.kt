@@ -26,15 +26,18 @@ import com.tracker.features.widget.actions.WidgetActionKeys
 import com.tracker.features.widget.domain.WidgetUpcomingItem
 
 @Composable
-fun UpcomingSection(items: List<WidgetUpcomingItem>) {
+fun UpcomingSection(
+    items: List<WidgetUpcomingItem>,
+    colors: WidgetThemeColors
+) {
     // Header + up to 5 rows = max 6 direct children (<= 10 Glance Column limit)
     Column(modifier = GlanceModifier.fillMaxWidth()) {
         Text(
             text = "NEXT",
-            modifier = GlanceModifier.padding(bottom = 4.dp),
+            modifier = GlanceModifier.padding(bottom = 6.dp),
             style = TextStyle(
-                color = WidgetColors.TextSecondary,
-                fontSize = 10.sp,
+                color = colors.textSecondary,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Medium
             )
         )
@@ -44,20 +47,23 @@ fun UpcomingSection(items: List<WidgetUpcomingItem>) {
                 text = "All clear",
                 modifier = GlanceModifier.padding(top = 2.dp),
                 style = TextStyle(
-                    color = WidgetColors.TextMuted,
-                    fontSize = 12.sp
+                    color = colors.textMuted,
+                    fontSize = 14.sp
                 )
             )
         } else {
             items.forEach { item ->
-                UpcomingTaskRow(item = item)
+                UpcomingTaskRow(item = item, colors = colors)
             }
         }
     }
 }
 
 @Composable
-private fun UpcomingTaskRow(item: WidgetUpcomingItem) {
+private fun UpcomingTaskRow(
+    item: WidgetUpcomingItem,
+    colors: WidgetThemeColors
+) {
     val toggleAction = actionRunCallback<ToggleMonthlyTaskAction>(
         actionParametersOf(WidgetActionKeys.TaskId to item.id)
     )
@@ -66,34 +72,34 @@ private fun UpcomingTaskRow(item: WidgetUpcomingItem) {
         modifier = GlanceModifier
             .fillMaxWidth()
             .clickable(toggleAction)
-            .padding(vertical = 4.dp),
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = GlanceModifier
-                .size(18.dp)
-                .cornerRadius(4.dp)
-                .background(if (item.isOverdue) WidgetColors.Peach else WidgetColors.Border)
-                .padding(1.dp),
+                .size(22.dp)
+                .cornerRadius(5.dp)
+                .background(if (item.isOverdue) colors.accent else colors.border)
+                .padding(1.5.dp),
             contentAlignment = Alignment.Center
         ) {
             Box(
                 modifier = GlanceModifier
-                    .size(16.dp)
-                    .cornerRadius(3.dp)
-                    .background(WidgetColors.Background)
+                    .size(19.dp)
+                    .cornerRadius(4.dp)
+                    .background(colors.checkboxFillEmpty)
             ) {}
         }
 
-        Spacer(modifier = GlanceModifier.width(9.dp))
+        Spacer(modifier = GlanceModifier.width(11.dp))
 
         Text(
             text = item.title,
             modifier = GlanceModifier.defaultWeight(),
             maxLines = 1,
             style = TextStyle(
-                color = WidgetColors.TextPrimary,
-                fontSize = 13.sp,
+                color = colors.textPrimary,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Normal
             )
         )
@@ -104,8 +110,8 @@ private fun UpcomingTaskRow(item: WidgetUpcomingItem) {
             text = item.subtitle,
             maxLines = 1,
             style = TextStyle(
-                color = if (item.isOverdue) WidgetColors.Peach else WidgetColors.TextSecondary,
-                fontSize = 11.sp,
+                color = if (item.isOverdue) colors.accent else colors.textSecondary,
+                fontSize = 13.sp,
                 fontWeight = if (item.isOverdue) FontWeight.Medium else FontWeight.Normal
             )
         )

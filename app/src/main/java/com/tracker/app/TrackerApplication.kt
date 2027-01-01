@@ -23,6 +23,9 @@ import com.tracker.features.monthly.data.JsonMonthlyRepository
 import com.tracker.features.monthly.data.MonthlyStoreDto
 import com.tracker.features.monthly.domain.MonthlyRepository
 import com.tracker.features.monthly.notifications.MonthlyReminderSyncer
+import com.tracker.features.settings.data.JsonSettingsRepository
+import com.tracker.features.settings.data.SettingsStoreDto
+import com.tracker.features.settings.domain.SettingsRepository
 import com.tracker.features.widget.domain.WidgetDependenciesProvider
 import com.tracker.features.widget.ui.GlanceWidgetRefreshNotifier
 import kotlinx.coroutines.CoroutineScope
@@ -95,6 +98,17 @@ class TrackerApplication :
         )
     }
 
+    override val settingsRepository: SettingsRepository by lazy {
+        JsonSettingsRepository(
+            store = JsonFileStore(
+                file = File(filesDir, "settings.json"),
+                serializer = SettingsStoreDto.serializer(),
+                defaultValue = ::SettingsStoreDto
+            ),
+            widgetRefreshNotifier = widgetRefreshNotifier
+        )
+    }
+
     private val reminderSyncer: MonthlyReminderSyncer by lazy {
         MonthlyReminderSyncer(
             repository = monthlyRepository,
@@ -107,6 +121,13 @@ class TrackerApplication :
         super.onCreate()
         NotificationChannels.ensureCreated(this)
         appScope.launch {
+            val saved = settingsRepository.getSettings().accentColor
+            com.tracker.core.designsystem.theme.TrackerColors.applyAccent(
+                accentArgb = saved.accentArgb,
+                accentSoftArgb = saved.accentSoftArgb,
+                accentDarkArgb = saved.accentDarkArgb,
+                onAccentArgb = saved.onAccentArgb
+            )
             syncReminders()
         }
     }

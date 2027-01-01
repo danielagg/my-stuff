@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceModifier
+import androidx.glance.ImageProvider
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.cornerRadius
@@ -17,11 +18,15 @@ import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import com.tracker.R
 import com.tracker.features.groceries.ui.GroceryPopupActivity
 import com.tracker.features.widget.domain.WidgetGrocerySummary
 
 @Composable
-fun GroceriesBannerSection(summary: WidgetGrocerySummary) {
+fun GroceriesBannerSection(
+    summary: WidgetGrocerySummary,
+    colors: WidgetThemeColors
+) {
     val openStoreAction = actionStartActivity<GroceryPopupActivity>()
     val statusText = if (summary.remainingCount == 0) {
         "All bought"
@@ -29,10 +34,23 @@ fun GroceriesBannerSection(summary: WidgetGrocerySummary) {
         "${summary.remainingCount} left"
     }
     val statusColor = if (summary.remainingCount == 0) {
-        WidgetColors.Peach
+        colors.accent
     } else {
-        WidgetColors.TextSecondary
+        colors.textSecondary
     }
+
+    val cardModifier = GlanceModifier
+        .fillMaxWidth()
+        .cornerRadius(10.dp)
+        .let {
+            if (colors.useGlass) {
+                it.background(ImageProvider(R.drawable.widget_glass_chip))
+            } else {
+                it.background(colors.surface)
+            }
+        }
+        .clickable(openStoreAction)
+        .padding(horizontal = 12.dp, vertical = 10.dp)
 
     Box(
         modifier = GlanceModifier
@@ -40,20 +58,15 @@ fun GroceriesBannerSection(summary: WidgetGrocerySummary) {
             .padding(top = 10.dp)
     ) {
         Row(
-            modifier = GlanceModifier
-                .fillMaxWidth()
-                .cornerRadius(10.dp)
-                .background(WidgetColors.Surface)
-                .clickable(openStoreAction)
-                .padding(horizontal = 12.dp, vertical = 9.dp),
+            modifier = cardModifier,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = GlanceModifier.defaultWeight()) {
                 Text(
                     text = "Groceries",
                     style = TextStyle(
-                        color = WidgetColors.TextPrimary,
-                        fontSize = 13.sp,
+                        color = colors.textPrimary,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Medium
                     )
                 )
@@ -61,24 +74,24 @@ fun GroceriesBannerSection(summary: WidgetGrocerySummary) {
                     text = statusText,
                     style = TextStyle(
                         color = statusColor,
-                        fontSize = 11.sp
+                        fontSize = 13.sp
                     )
                 )
             }
 
             Box(
                 modifier = GlanceModifier
-                    .cornerRadius(7.dp)
-                    .background(WidgetColors.Peach)
+                    .cornerRadius(8.dp)
+                    .background(colors.accent)
                     .clickable(openStoreAction)
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "I'm at the store",
                     style = TextStyle(
-                        color = WidgetColors.OnPeach,
-                        fontSize = 11.sp,
+                        color = colors.onAccent,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Medium
                     )
                 )

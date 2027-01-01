@@ -20,6 +20,8 @@ import com.tracker.features.milestones.ui.MilestonesScreen
 import com.tracker.features.milestones.ui.MilestonesViewModel
 import com.tracker.features.monthly.ui.MonthlyScreen
 import com.tracker.features.monthly.ui.MonthlyViewModel
+import com.tracker.features.settings.ui.SettingsScreen
+import com.tracker.features.settings.ui.SettingsViewModel
 
 @Composable
 fun TrackerAppShell(
@@ -27,6 +29,7 @@ fun TrackerAppShell(
     groceriesViewModel: GroceriesViewModel,
     monthlyViewModel: MonthlyViewModel,
     milestonesViewModel: MilestonesViewModel,
+    settingsViewModel: SettingsViewModel,
     modifier: Modifier = Modifier
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(TrackerTab.DAILY) }
@@ -49,6 +52,7 @@ fun TrackerAppShell(
                 )
                 TrackerTab.MONTHS -> MonthlyScreen(viewModel = monthlyViewModel)
                 TrackerTab.MILESTONES -> MilestonesScreen(viewModel = milestonesViewModel)
+                TrackerTab.SETTINGS -> SettingsScreen(viewModel = settingsViewModel)
             }
         }
         MinimalBottomTabBar(

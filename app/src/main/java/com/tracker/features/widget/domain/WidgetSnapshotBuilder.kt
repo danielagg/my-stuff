@@ -6,6 +6,7 @@ import com.tracker.features.groceries.domain.GroceryItem
 import com.tracker.features.milestones.domain.Milestone
 import com.tracker.features.monthly.domain.Deadline
 import com.tracker.features.monthly.domain.MonthlyTask
+import com.tracker.features.settings.domain.AppSettings
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -19,6 +20,7 @@ object WidgetSnapshotBuilder {
         monthlyTasks: List<MonthlyTask>,
         milestones: List<Milestone>,
         groceryItems: List<GroceryItem> = emptyList(),
+        settings: AppSettings = AppSettings(),
         maxUpcoming: Int = 5,
         maxDaily: Int = 8,
         maxMilestones: Int = 4
@@ -28,7 +30,8 @@ object WidgetSnapshotBuilder {
             upcomingTasks = selectUpcomingTasks(today, monthlyTasks, maxUpcoming),
             dailyTasks = selectDailyTasks(today, dailyTasks, maxDaily),
             milestones = selectMilestones(milestones, maxMilestones),
-            grocerySummary = buildGrocerySummary(today, groceryItems)
+            grocerySummary = buildGrocerySummary(today, groceryItems),
+            settings = settings
         )
     }
 

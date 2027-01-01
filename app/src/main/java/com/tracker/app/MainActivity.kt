@@ -13,18 +13,22 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tracker.app.navigation.TrackerAppShell
 import com.tracker.app.splash.SplashOverlay
+import com.tracker.core.designsystem.theme.TrackerColors
 import com.tracker.features.daily.ui.DailyViewModel
 import com.tracker.features.groceries.ui.GroceriesViewModel
 import com.tracker.features.milestones.ui.MilestonesViewModel
 import com.tracker.features.monthly.ui.MonthlyViewModel
+import com.tracker.features.settings.ui.SettingsViewModel
 
 class MainActivity : ComponentActivity() {
 
@@ -36,6 +40,7 @@ class MainActivity : ComponentActivity() {
     private val groceriesViewModel: GroceriesViewModel by viewModels { viewModelFactory }
     private val monthlyViewModel: MonthlyViewModel by viewModels { viewModelFactory }
     private val milestonesViewModel: MilestonesViewModel by viewModels { viewModelFactory }
+    private val settingsViewModel: SettingsViewModel by viewModels { viewModelFactory }
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -52,13 +57,25 @@ class MainActivity : ComponentActivity() {
         requestNotificationPermissionIfNeeded()
 
         setContent {
+            val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
+            LaunchedEffect(settings.accentColor) {
+                val accent = settings.accentColor
+                TrackerColors.applyAccent(
+                    accentArgb = accent.accentArgb,
+                    accentSoftArgb = accent.accentSoftArgb,
+                    accentDarkArgb = accent.accentDarkArgb,
+                    onAccentArgb = accent.onAccentArgb
+                )
+            }
+
             var showSplash by rememberSaveable { mutableStateOf(true) }
             Box(modifier = Modifier.fillMaxSize()) {
                 TrackerAppShell(
                     dailyViewModel = dailyViewModel,
                     groceriesViewModel = groceriesViewModel,
                     monthlyViewModel = monthlyViewModel,
-                    milestonesViewModel = milestonesViewModel
+                    milestonesViewModel = milestonesViewModel,
+                    settingsViewModel = settingsViewModel
                 )
                 SplashOverlay(
                     visible = showSplash,

@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceModifier
+import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
@@ -23,94 +24,116 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import com.tracker.R
 import com.tracker.core.time.MondayWeekCalendar
 import com.tracker.features.widget.domain.WidgetSnapshot
 
 @Composable
 fun TrackerWidgetContent(snapshot: WidgetSnapshot) {
     val context = LocalContext.current
+    val colors = WidgetThemeColors.from(snapshot.settings)
     val openAppAction = actionStartActivity(
         ComponentName(context.packageName, "com.tracker.app.MainActivity")
     )
 
-    // Strictly <= 8 direct children (Glance Column enforces max 10 children)
-    Column(
-        modifier = GlanceModifier
-            .fillMaxSize()
-            .cornerRadius(16.dp)
-            .background(WidgetColors.Background)
-            .padding(horizontal = 16.dp, vertical = 14.dp)
-    ) {
-        Row(
-            modifier = GlanceModifier
-                .fillMaxWidth()
-                .clickable(openAppAction),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "My Stuff",
-                style = TextStyle(
-                    color = WidgetColors.Peach,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            )
-            Spacer(modifier = GlanceModifier.width(8.dp))
-            Text(
-                text = MondayWeekCalendar.formatTodayHeader(snapshot.today),
-                modifier = GlanceModifier.defaultWeight(),
-                maxLines = 1,
-                style = TextStyle(
-                    color = WidgetColors.TextSecondary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Normal
-                )
-            )
-            Spacer(modifier = GlanceModifier.width(8.dp))
-            Box(
-                modifier = GlanceModifier
-                    .cornerRadius(6.dp)
-                    .background(WidgetColors.Surface)
-                    .clickable(openAppAction)
-                    .padding(horizontal = 9.dp, vertical = 4.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "Open ↗",
-                    style = TextStyle(
-                        color = WidgetColors.Peach,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                )
+    val innerModifier = GlanceModifier
+        .fillMaxSize()
+        .let {
+            if (colors.useGlass) {
+                it.background(ImageProvider(R.drawable.widget_glass_overlay))
+            } else {
+                it
             }
         }
+        .padding(horizontal = 18.dp, vertical = 16.dp)
 
-        snapshot.grocerySummary?.let { groceries ->
-            GroceriesBannerSection(summary = groceries)
+    val openButtonModifier = GlanceModifier
+        .cornerRadius(8.dp)
+        .let {
+            if (colors.useGlass) {
+                it.background(ImageProvider(R.drawable.widget_glass_chip))
+            } else {
+                it.background(colors.surface)
+            }
         }
+        .clickable(openAppAction)
+        .padding(horizontal = 11.dp, vertical = 6.dp)
 
-        WidgetDivider()
-        UpcomingSection(items = snapshot.upcomingTasks)
-        WidgetDivider()
-        DailySection(items = snapshot.dailyTasks)
-        WidgetDivider()
-        MilestonesSection(items = snapshot.milestones)
+    Box(
+        modifier = GlanceModifier
+            .fillMaxSize()
+            .cornerRadius(18.dp)
+            .background(colors.background)
+    ) {
+        // Strictly <= 8 direct children (Glance Column enforces max 10 children)
+        Column(modifier = innerModifier) {
+            Row(
+                modifier = GlanceModifier
+                    .fillMaxWidth()
+                    .clickable(openAppAction),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "My Stuff",
+                    style = TextStyle(
+                        color = colors.accent,
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+                Spacer(modifier = GlanceModifier.width(10.dp))
+                Text(
+                    text = MondayWeekCalendar.formatTodayHeader(snapshot.today),
+                    modifier = GlanceModifier.defaultWeight(),
+                    maxLines = 1,
+                    style = TextStyle(
+                        color = colors.textSecondary,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Normal
+                    )
+                )
+                Spacer(modifier = GlanceModifier.width(8.dp))
+                Box(
+                    modifier = openButtonModifier,
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Open ↗",
+                        style = TextStyle(
+                            color = colors.accent,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    )
+                }
+            }
+
+            snapshot.grocerySummary?.let { groceries ->
+                GroceriesBannerSection(summary = groceries, colors = colors)
+            }
+
+            WidgetDivider(colors = colors)
+            UpcomingSection(items = snapshot.upcomingTasks, colors = colors)
+            WidgetDivider(colors = colors)
+            DailySection(items = snapshot.dailyTasks, colors = colors)
+            WidgetDivider(colors = colors)
+            MilestonesSection(items = snapshot.milestones, colors = colors)
+        }
     }
 }
 
 @Composable
-private fun WidgetDivider() {
+private fun WidgetDivider(colors: WidgetThemeColors) {
     Box(
         modifier = GlanceModifier
             .fillMaxWidth()
-            .padding(vertical = 10.dp)
+            .padding(vertical = 12.dp)
     ) {
         Box(
             modifier = GlanceModifier
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(WidgetColors.Divider)
+                .background(colors.divider)
         ) {}
     }
 }

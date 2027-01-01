@@ -19,15 +19,18 @@ import androidx.glance.text.TextStyle
 import com.tracker.features.widget.domain.WidgetMilestoneItem
 
 @Composable
-fun MilestonesSection(items: List<WidgetMilestoneItem>) {
+fun MilestonesSection(
+    items: List<WidgetMilestoneItem>,
+    colors: WidgetThemeColors
+) {
     // Header + up to 4 rows = max 5 direct children (<= 10 Glance Column limit)
     Column(modifier = GlanceModifier.fillMaxWidth()) {
         Text(
             text = "MILESTONES",
-            modifier = GlanceModifier.padding(bottom = 4.dp),
+            modifier = GlanceModifier.padding(bottom = 6.dp),
             style = TextStyle(
-                color = WidgetColors.TextSecondary,
-                fontSize = 10.sp,
+                color = colors.textSecondary,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Medium
             )
         )
@@ -37,29 +40,32 @@ fun MilestonesSection(items: List<WidgetMilestoneItem>) {
                 text = "No milestones yet",
                 modifier = GlanceModifier.padding(top = 2.dp),
                 style = TextStyle(
-                    color = WidgetColors.TextMuted,
-                    fontSize = 12.sp
+                    color = colors.textMuted,
+                    fontSize = 14.sp
                 )
             )
         } else {
             items.forEach { item ->
-                MilestoneRow(item = item)
+                MilestoneRow(item = item, colors = colors)
             }
         }
     }
 }
 
 @Composable
-private fun MilestoneRow(item: WidgetMilestoneItem) {
+private fun MilestoneRow(
+    item: WidgetMilestoneItem,
+    colors: WidgetThemeColors
+) {
     Column(
         modifier = GlanceModifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
+            .padding(vertical = 5.dp)
     ) {
         Row(
             modifier = GlanceModifier
                 .fillMaxWidth()
-                .padding(bottom = 3.dp),
+                .padding(bottom = 5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -67,8 +73,8 @@ private fun MilestoneRow(item: WidgetMilestoneItem) {
                 modifier = GlanceModifier.defaultWeight(),
                 maxLines = 1,
                 style = TextStyle(
-                    color = WidgetColors.TextPrimary,
-                    fontSize = 12.sp
+                    color = colors.textPrimary,
+                    fontSize = 15.sp
                 )
             )
             Spacer(modifier = GlanceModifier.width(8.dp))
@@ -76,8 +82,8 @@ private fun MilestoneRow(item: WidgetMilestoneItem) {
                 text = item.label,
                 maxLines = 1,
                 style = TextStyle(
-                    color = WidgetColors.Peach,
-                    fontSize = 11.sp,
+                    color = colors.accent,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Medium
                 )
             )
@@ -86,9 +92,9 @@ private fun MilestoneRow(item: WidgetMilestoneItem) {
             progress = item.fraction.coerceIn(0f, 1f),
             modifier = GlanceModifier
                 .fillMaxWidth()
-                .height(3.dp),
-            color = WidgetColors.Peach,
-            backgroundColor = WidgetColors.ProgressTrack
+                .height(5.dp),
+            color = colors.accent,
+            backgroundColor = colors.progressTrack
         )
     }
 }

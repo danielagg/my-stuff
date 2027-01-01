@@ -27,15 +27,18 @@ import com.tracker.features.widget.actions.WidgetActionKeys
 import com.tracker.features.widget.domain.WidgetDailyItem
 
 @Composable
-fun DailySection(items: List<WidgetDailyItem>) {
+fun DailySection(
+    items: List<WidgetDailyItem>,
+    colors: WidgetThemeColors
+) {
     // Header + up to 8 rows = max 9 direct children (<= 10 Glance Column limit)
     Column(modifier = GlanceModifier.fillMaxWidth()) {
         Text(
             text = "TODAY",
-            modifier = GlanceModifier.padding(bottom = 4.dp),
+            modifier = GlanceModifier.padding(bottom = 6.dp),
             style = TextStyle(
-                color = WidgetColors.TextSecondary,
-                fontSize = 10.sp,
+                color = colors.textSecondary,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Medium
             )
         )
@@ -45,20 +48,23 @@ fun DailySection(items: List<WidgetDailyItem>) {
                 text = "No daily tasks",
                 modifier = GlanceModifier.padding(top = 2.dp),
                 style = TextStyle(
-                    color = WidgetColors.TextMuted,
-                    fontSize = 12.sp
+                    color = colors.textMuted,
+                    fontSize = 14.sp
                 )
             )
         } else {
             items.forEach { item ->
-                DailyTaskRow(item = item)
+                DailyTaskRow(item = item, colors = colors)
             }
         }
     }
 }
 
 @Composable
-private fun DailyTaskRow(item: WidgetDailyItem) {
+private fun DailyTaskRow(
+    item: WidgetDailyItem,
+    colors: WidgetThemeColors
+) {
     val toggleAction = actionRunCallback<ToggleDailyTaskAction>(
         actionParametersOf(WidgetActionKeys.TaskId to item.id)
     )
@@ -67,22 +73,22 @@ private fun DailyTaskRow(item: WidgetDailyItem) {
         modifier = GlanceModifier
             .fillMaxWidth()
             .clickable(toggleAction)
-            .padding(vertical = 4.dp),
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (item.isCompletedToday) {
             Box(
                 modifier = GlanceModifier
-                    .size(18.dp)
-                    .cornerRadius(4.dp)
-                    .background(WidgetColors.Peach),
+                    .size(22.dp)
+                    .cornerRadius(5.dp)
+                    .background(colors.accent),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "✓",
                     style = TextStyle(
-                        color = WidgetColors.OnPeach,
-                        fontSize = 11.sp,
+                        color = colors.onAccent,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
                 )
@@ -90,30 +96,30 @@ private fun DailyTaskRow(item: WidgetDailyItem) {
         } else {
             Box(
                 modifier = GlanceModifier
-                    .size(18.dp)
-                    .cornerRadius(4.dp)
-                    .background(WidgetColors.Border)
-                    .padding(1.dp),
+                    .size(22.dp)
+                    .cornerRadius(5.dp)
+                    .background(colors.border)
+                    .padding(1.5.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = GlanceModifier
-                        .size(16.dp)
-                        .cornerRadius(3.dp)
-                        .background(WidgetColors.Background)
+                        .size(19.dp)
+                        .cornerRadius(4.dp)
+                        .background(colors.checkboxFillEmpty)
                 ) {}
             }
         }
 
-        Spacer(modifier = GlanceModifier.width(9.dp))
+        Spacer(modifier = GlanceModifier.width(11.dp))
 
         Text(
             text = item.title,
             modifier = GlanceModifier.defaultWeight(),
             maxLines = 1,
             style = TextStyle(
-                color = if (item.isCompletedToday) WidgetColors.TextMuted else WidgetColors.TextPrimary,
-                fontSize = 13.sp,
+                color = if (item.isCompletedToday) colors.textMuted else colors.textPrimary,
+                fontSize = 16.sp,
                 textDecoration = if (item.isCompletedToday) TextDecoration.LineThrough else TextDecoration.None
             )
         )
