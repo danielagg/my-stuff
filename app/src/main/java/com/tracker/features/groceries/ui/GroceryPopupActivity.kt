@@ -43,7 +43,6 @@ class GroceryPopupActivity : ComponentActivity() {
                 onAddItem = viewModel::addItem,
                 onToggleItem = viewModel::toggleItem,
                 onDeleteItem = viewModel::deleteItem,
-                onClearChecked = viewModel::clearChecked,
                 onReorder = viewModel::reorder,
                 onDismiss = { finish() }
             )

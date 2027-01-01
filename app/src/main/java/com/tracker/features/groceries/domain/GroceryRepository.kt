@@ -9,6 +9,5 @@ interface GroceryRepository {
     suspend fun addItem(name: String): GroceryItem
     suspend fun toggleItem(id: String, date: LocalDate)
     suspend fun deleteItem(id: String)
-    suspend fun clearChecked(date: LocalDate)
     suspend fun reorder(orderedIds: List<String>)
 }

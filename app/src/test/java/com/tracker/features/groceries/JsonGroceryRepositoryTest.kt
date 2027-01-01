@@ -106,24 +106,20 @@ class JsonGroceryRepositoryTest {
     }
 
     @Test
-    fun deleteItem_andClearChecked_notifyWidget() = runTest {
+    fun deleteItem_removesItemAndNotifiesWidget() = runTest {
         var refreshCount = 0
-        val day = fakeClock.today()
         val repo = createRepository(notifier = WidgetRefreshNotifier { refreshCount++ })
 
         val a = repo.addItem("Bananas")
         val b = repo.addItem("Pasta")
-        val c = repo.addItem("Tomatoes")
-        repo.toggleItem(a.id, day)
-        repo.toggleItem(c.id, day)
-        assertEquals(5, refreshCount)
+        assertEquals(2, refreshCount)
 
-        repo.clearChecked(day)
-        assertEquals(6, refreshCount)
+        repo.deleteItem(a.id)
+        assertEquals(3, refreshCount)
         assertEquals(listOf(b.id), repo.getItems().map { it.id })
 
         repo.deleteItem(b.id)
-        assertEquals(7, refreshCount)
+        assertEquals(4, refreshCount)
         assertTrue(repo.getItems().isEmpty())
     }
 

@@ -63,14 +63,6 @@ class GroceriesViewModel(
         }
     }
 
-    fun clearChecked() {
-        val today = clock.today()
-        todayFlow.value = today
-        viewModelScope.launch {
-            repository.clearChecked(today)
-        }
-    }
-
     fun reorder(orderedIds: List<String>) {
         viewModelScope.launch {
             repository.reorder(orderedIds)

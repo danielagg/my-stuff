@@ -34,7 +34,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.tracker.core.designsystem.components.GhostButton
 import com.tracker.core.designsystem.components.MinimalDialog
 import com.tracker.core.designsystem.components.MinimalDivider
 import com.tracker.core.designsystem.components.MinimalTextField
@@ -51,7 +50,6 @@ fun GroceryStoreDialog(
     onAddItem: (String) -> Unit,
     onToggleItem: (String) -> Unit,
     onDeleteItem: (String) -> Unit,
-    onClearChecked: () -> Unit,
     onReorder: (List<String>) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -168,19 +166,6 @@ fun GroceryStoreDialog(
                         }
                     }
                 }
-            }
-        }
-
-        if (uiState.checkedCount > 0) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
-            ) {
-                GhostButton(
-                    text = "Clear bought",
-                    onClick = onClearChecked,
-                    textColor = TrackerColors.TextSecondary
-                )
             }
         }
     }

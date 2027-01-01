@@ -134,7 +134,6 @@ fun DailyScreen(
             onAddItem = groceriesViewModel::addItem,
             onToggleItem = groceriesViewModel::toggleItem,
             onDeleteItem = groceriesViewModel::deleteItem,
-            onClearChecked = groceriesViewModel::clearChecked,
             onReorder = groceriesViewModel::reorder,
             onDismiss = { showGroceryDialog = false }
         )

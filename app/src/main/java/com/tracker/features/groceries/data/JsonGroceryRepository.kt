@@ -71,12 +71,6 @@ class JsonGroceryRepository(
         }
     }
 
-    override suspend fun clearChecked(date: LocalDate) {
-        mutate { current ->
-            current.filter { it.checkedOnDate == null }
-        }
-    }
-
     override suspend fun reorder(orderedIds: List<String>) {
         mutate { current ->
             val byId = current.associateBy { it.id }
