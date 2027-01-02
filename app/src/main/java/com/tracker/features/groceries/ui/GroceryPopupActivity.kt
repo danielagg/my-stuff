@@ -44,6 +44,7 @@ class GroceryPopupActivity : ComponentActivity() {
                 onToggleItem = viewModel::toggleItem,
                 onDeleteItem = viewModel::deleteItem,
                 onReorder = viewModel::reorder,
+                onCompleteRun = viewModel::completeRun,
                 onDismiss = { finish() }
             )
         }

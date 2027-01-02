@@ -165,6 +165,22 @@ class JsonGroceryRepositoryTest {
         )
     }
 
+    @Test
+    fun clearAll_emptiesListPersistsAndNotifiesWidget() = runTest {
+        var refreshCount = 0
+        val repo1 = createRepository(notifier = WidgetRefreshNotifier { refreshCount++ })
+        repo1.addItem("Milk")
+        repo1.addItem("Eggs")
+        assertEquals(2, refreshCount)
+
+        repo1.clearAll()
+        assertEquals(3, refreshCount)
+        assertTrue(repo1.getItems().isEmpty())
+
+        val repo2 = createRepository()
+        assertTrue(repo2.getItems().isEmpty())
+    }
+
     private class FakeClock(var currentDate: LocalDate) : Clock {
         override fun today(): LocalDate = currentDate
         override fun now(): LocalDateTime = currentDate.atTime(12, 0)

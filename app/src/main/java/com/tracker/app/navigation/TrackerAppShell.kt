@@ -173,6 +173,7 @@ fun TrackerAppShell(
             onToggleItem = groceriesViewModel::toggleItem,
             onDeleteItem = groceriesViewModel::deleteItem,
             onReorder = groceriesViewModel::reorder,
+            onCompleteRun = groceriesViewModel::completeRun,
             onDismiss = { showGroceriesFromMore = false }
         )
     }

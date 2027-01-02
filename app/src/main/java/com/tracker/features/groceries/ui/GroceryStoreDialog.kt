@@ -39,12 +39,14 @@ import androidx.compose.ui.unit.dp
 import com.tracker.core.designsystem.components.MinimalDialog
 import com.tracker.core.designsystem.components.MinimalDivider
 import com.tracker.core.designsystem.components.MinimalTextField
+import com.tracker.core.designsystem.components.PeachButton
 import com.tracker.core.designsystem.components.draggableItemContainer
 import com.tracker.core.designsystem.components.rememberDragReorderState
 import com.tracker.core.designsystem.icons.PlusIcon
 import com.tracker.core.designsystem.theme.TrackerColors
 import com.tracker.core.designsystem.theme.TrackerSpacing
 import com.tracker.core.designsystem.theme.TrackerTypography
+import kotlinx.coroutines.delay
 
 @Composable
 fun GroceryStoreDialog(
@@ -53,9 +55,11 @@ fun GroceryStoreDialog(
     onToggleItem: (String) -> Unit,
     onDeleteItem: (String) -> Unit,
     onReorder: (List<String>) -> Unit,
+    onCompleteRun: () -> Unit,
     onDismiss: () -> Unit
 ) {
     var draft by remember { mutableStateOf("") }
+    var completing by remember { mutableStateOf(false) }
     val canAdd = draft.isNotBlank()
     val initiallyEmpty = remember { !uiState.hasItems }
 
@@ -75,6 +79,16 @@ fun GroceryStoreDialog(
         if (dragState.draggedKey == null) {
             localItems.clear()
             localItems.addAll(uiState.items)
+        }
+    }
+
+    // Auto-complete & close once every grocery item in the current run is checked off
+    LaunchedEffect(uiState.hasItems, uiState.remainingCount) {
+        if (uiState.hasItems && uiState.remainingCount == 0 && !completing) {
+            completing = true
+            delay(220L)
+            onCompleteRun()
+            onDismiss()
         }
     }
 
@@ -158,7 +172,7 @@ fun GroceryStoreDialog(
                 state = listState,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 340.dp)
+                    .heightIn(max = 320.dp)
             ) {
                 itemsIndexed(items = localItems, key = { _, item -> item.id }) { index, item ->
                     Column(modifier = Modifier.draggableItemContainer(item.id, dragState)) {
@@ -175,6 +189,18 @@ fun GroceryStoreDialog(
                     }
                 }
             }
+
+            PeachButton(
+                text = "Completed",
+                onClick = {
+                    if (!completing) {
+                        completing = true
+                        onCompleteRun()
+                        onDismiss()
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }

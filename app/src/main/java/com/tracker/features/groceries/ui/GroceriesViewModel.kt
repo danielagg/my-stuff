@@ -4,12 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tracker.core.time.Clock
 import com.tracker.features.groceries.domain.GroceryRepository
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class GroceriesViewModel(
     private val repository: GroceryRepository,
@@ -66,6 +68,14 @@ class GroceriesViewModel(
     fun reorder(orderedIds: List<String>) {
         viewModelScope.launch {
             repository.reorder(orderedIds)
+        }
+    }
+
+    fun completeRun() {
+        viewModelScope.launch {
+            withContext(NonCancellable) {
+                repository.clearAll()
+            }
         }
     }
 }

@@ -72,6 +72,10 @@ class JsonGroceryRepository(
         }
     }
 
+    override suspend fun clearAll() {
+        mutate { emptyList() }
+    }
+
     override suspend fun reorder(orderedIds: List<String>) {
         mutate { current ->
             val byId = current.associateBy { it.id }
